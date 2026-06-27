@@ -13,7 +13,7 @@ enum StreamingServer {
 
 class ApiConstants {
   static const String baseUrl = 'https://api.themoviedb.org/3';
-  static String get apiKey => dotenv.get('TMDB_API_KEY', fallback: '3fd2be6f0c70a2a598f084ddfb75487c');
+  static String get apiKey => dotenv.get('TMDB_API_KEY');
   static const String imageBaseUrl = 'https://image.tmdb.org/t/p/w500';
   static const String imageOriginalBaseUrl =
       'https://image.tmdb.org/t/p/original';
@@ -21,10 +21,17 @@ class ApiConstants {
   static String imageUrl(String path) => '$imageBaseUrl$path';
   static String originalImageUrl(String path) => '$imageOriginalBaseUrl$path';
 
+  /// [subtitleLanguage] is an ISO639 language code (e.g. 'ar') requesting a
+  /// default subtitle track. Only vidsrc.xyz/vidsrc.to document support for
+  /// this (`ds_lang`, confirmed on their vidsrc-embed.su/vidsrcme.su docs,
+  /// presumed — not separately verified — to carry over to these mirror
+  /// domains); vidlink.pro and embed.su have no equivalent, so it's ignored
+  /// for those servers.
   static String videoUrl(int tmdbId, String mediaType, {
     int season = 1,
     int episode = 1,
     StreamingServer server = StreamingServer.vidLink,
+    String? subtitleLanguage,
   }) {
     switch (server) {
       case StreamingServer.vidLink:
@@ -34,17 +41,15 @@ class ApiConstants {
           return 'https://vidlink.pro/movie/$tmdbId?primaryColor=e50914';
         }
       case StreamingServer.vidSrcXyz:
-        if (mediaType == 'tv') {
-          return 'https://vidsrc.xyz/embed/tv/$tmdbId/$season-$episode';
-        } else {
-          return 'https://vidsrc.xyz/embed/movie/$tmdbId';
-        }
+        final base = mediaType == 'tv'
+            ? 'https://vidsrc.xyz/embed/tv/$tmdbId/$season-$episode'
+            : 'https://vidsrc.xyz/embed/movie/$tmdbId';
+        return subtitleLanguage != null ? '$base?ds_lang=$subtitleLanguage' : base;
       case StreamingServer.vidSrcTo:
-        if (mediaType == 'tv') {
-          return 'https://vidsrc.to/embed/tv/$tmdbId/$season/$episode';
-        } else {
-          return 'https://vidsrc.to/embed/movie/$tmdbId';
-        }
+        final base = mediaType == 'tv'
+            ? 'https://vidsrc.to/embed/tv/$tmdbId/$season/$episode'
+            : 'https://vidsrc.to/embed/movie/$tmdbId';
+        return subtitleLanguage != null ? '$base?ds_lang=$subtitleLanguage' : base;
       case StreamingServer.embedSu:
         if (mediaType == 'tv') {
           return 'https://embed.su/embed/tv/$tmdbId/$season/$episode';

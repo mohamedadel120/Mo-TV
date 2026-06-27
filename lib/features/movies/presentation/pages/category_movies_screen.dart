@@ -8,13 +8,16 @@ import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/features/movies/presentation/cubit/category_movies_cubit.dart';
 import 'package:mo_tv/core/presentation/widgets/shimmer_loading.dart';
 import 'package:mo_tv/features/movies/presentation/pages/movie_details_screen.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class CategoryMoviesScreen extends StatefulWidget {
+  final String categoryId;
   final String title;
   final List<MovieModel> initialMovies;
 
   const CategoryMoviesScreen({
     super.key,
+    required this.categoryId,
     required this.title,
     required this.initialMovies,
   });
@@ -30,7 +33,7 @@ class _CategoryMoviesScreenState extends State<CategoryMoviesScreen> {
   @override
   void initState() {
     super.initState();
-    _cubit = sl<CategoryMoviesCubit>(param1: widget.title);
+    _cubit = sl<CategoryMoviesCubit>(param1: widget.categoryId);
     _cubit.loadInitialMovies();
     _scrollController.addListener(_onScroll);
   }
@@ -51,6 +54,7 @@ class _CategoryMoviesScreenState extends State<CategoryMoviesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final showDubbedBadge = widget.categoryId == 'dubbedAnimation';
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
@@ -116,20 +120,44 @@ class _CategoryMoviesScreenState extends State<CategoryMoviesScreen> {
                         },
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            color: Colors.grey[900],
-                            child: movie.posterPath.isNotEmpty
-                                ? CachedNetworkImage(
-                                    imageUrl:
-                                        ApiConstants.imageUrl(movie.posterPath),
-                                    fit: BoxFit.cover,
-                                    errorWidget: (context, url, error) =>
-                                        const Icon(Icons.error),
-                                  )
-                                : const Center(
-                                    child: Icon(Icons.movie,
-                                        color: Colors.grey),
+                          child: Stack(
+                            children: [
+                              Container(
+                                color: Colors.grey[900],
+                                child: movie.posterPath.isNotEmpty
+                                    ? CachedNetworkImage(
+                                        imageUrl:
+                                            ApiConstants.imageUrl(movie.posterPath),
+                                        fit: BoxFit.cover,
+                                        errorWidget: (context, url, error) =>
+                                            const Icon(Icons.error),
+                                      )
+                                    : const Center(
+                                        child: Icon(Icons.movie,
+                                            color: Colors.grey),
+                                      ),
+                              ),
+                              if (showDubbedBadge)
+                                Positioned(
+                                  top: 6,
+                                  left: 6,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE50914),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      AppLocalizations.of(context)!.dubbedBadge,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                                   ),
+                                ),
+                            ],
                           ),
                         ),
                       );

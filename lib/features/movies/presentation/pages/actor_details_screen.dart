@@ -8,6 +8,7 @@ import 'package:mo_tv/core/presentation/widgets/shimmer_loading.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/features/movies/presentation/cubit/actor_details_cubit.dart';
 import 'package:mo_tv/features/movies/presentation/pages/movie_details_screen.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class ActorDetailsScreen extends StatelessWidget {
   final int actorId;
@@ -23,6 +24,7 @@ class ActorDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider(
       create: (_) => sl<ActorDetailsCubit>()..loadActorCredits(actorId),
       child: Scaffold(
@@ -96,13 +98,13 @@ class ActorDetailsScreen extends StatelessWidget {
                                         ),
                                         const SizedBox(height: 6),
                                         if (data.profile?.knownForDepartment != null)
-                                          _buildDetailRow('Role', data.profile!.knownForDepartment!),
+                                          _buildDetailRow(l10n.role, data.profile!.knownForDepartment!),
                                         if (data.profile?.birthday != null)
-                                          _buildDetailRow('Born', data.profile!.birthday!),
+                                          _buildDetailRow(l10n.born, data.profile!.birthday!),
                                         if (data.profile?.placeOfBirth != null)
-                                          _buildDetailRow('Place of Birth', data.profile!.placeOfBirth!),
+                                          _buildDetailRow(l10n.placeOfBirth, data.profile!.placeOfBirth!),
                                         if (data.profile?.deathday != null)
-                                          _buildDetailRow('Died', data.profile!.deathday!),
+                                          _buildDetailRow(l10n.died, data.profile!.deathday!),
                                       ],
                                     ),
                                   ),
@@ -110,9 +112,9 @@ class ActorDetailsScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 20),
                               if (data.profile != null && data.profile!.biography.isNotEmpty) ...[
-                                const Text(
-                                  'Biography',
-                                  style: TextStyle(
+                                Text(
+                                  l10n.biography,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -129,14 +131,14 @@ class ActorDetailsScreen extends StatelessWidget {
                       SliverPersistentHeader(
                         pinned: true,
                         delegate: _SliverTabBarDelegate(
-                          const TabBar(
-                            indicatorColor: Color(0xFFE50914),
+                          TabBar(
+                            indicatorColor: const Color(0xFFE50914),
                             labelColor: Colors.white,
                             unselectedLabelColor: Colors.grey,
                             indicatorSize: TabBarIndicatorSize.tab,
                             tabs: [
-                              Tab(text: 'Movies'),
-                              Tab(text: 'TV Series'),
+                              Tab(text: l10n.tabMovies),
+                              Tab(text: l10n.tabTvSeries),
                             ],
                           ),
                         ),
@@ -184,10 +186,10 @@ class ActorDetailsScreen extends StatelessWidget {
 
   Widget _buildCreditsGrid(BuildContext context, List<MovieModel> list) {
     if (list.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'No content found for this category.',
-          style: TextStyle(color: Colors.grey, fontSize: 16),
+          AppLocalizations.of(context)!.noContentForCategory,
+          style: const TextStyle(color: Colors.grey, fontSize: 16),
         ),
       );
     }
@@ -282,7 +284,7 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
             child: Padding(
               padding: const EdgeInsets.only(top: 6.0),
               child: Text(
-                _isExpanded ? 'Show Less' : 'Read More',
+                _isExpanded ? AppLocalizations.of(context)!.showLess : AppLocalizations.of(context)!.readMore,
                 style: const TextStyle(
                   color: Color(0xFFE50914),
                   fontWeight: FontWeight.bold,

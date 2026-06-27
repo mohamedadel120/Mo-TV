@@ -11,36 +11,92 @@ import 'package:mo_tv/features/movies/data/models/actor_profile_model.dart';
 class MovieService extends BaseService {
   MovieService(super.apiClient);
 
-  Future<List<MovieModel>> getTrending({int page = 1}) async {
+  Future<List<MovieModel>> getTrending({int page = 1, String language = 'en-US'}) async {
     return await handleDirectApiRequest<List<MovieModel>>(
       httpMethod: HttpMethods.get,
       endPoint: '/trending/all/day',
-      queryParameters: {'api_key': ApiConstants.apiKey, 'page': page},
+      queryParameters: {'api_key': ApiConstants.apiKey, 'page': page, 'language': language},
       fromJson: (json) => List<MovieModel>.from(
         (json['results'] as List).map((x) => MovieModel.fromJson(x)),
       ),
     );
   }
 
-  Future<List<MovieModel>> getPopular({int page = 1}) async {
+  Future<List<MovieModel>> getPopular({int page = 1, String language = 'en-US'}) async {
     return await handleDirectApiRequest<List<MovieModel>>(
       httpMethod: HttpMethods.get,
       endPoint: '/movie/popular',
-      queryParameters: {'api_key': ApiConstants.apiKey, 'page': page},
+      queryParameters: {'api_key': ApiConstants.apiKey, 'page': page, 'language': language},
       fromJson: (json) => List<MovieModel>.from(
         (json['results'] as List).map((x) => MovieModel.fromJson(x)),
       ),
     );
   }
 
-  Future<List<MovieModel>> getTopRated({int page = 1}) async {
+  Future<List<MovieModel>> getTopRated({int page = 1, String language = 'en-US'}) async {
     return await handleDirectApiRequest<List<MovieModel>>(
       httpMethod: HttpMethods.get,
       endPoint: '/movie/top_rated',
-      queryParameters: {'api_key': ApiConstants.apiKey, 'page': page},
+      queryParameters: {'api_key': ApiConstants.apiKey, 'page': page, 'language': language},
       fromJson: (json) => List<MovieModel>.from(
         (json['results'] as List).map((x) => MovieModel.fromJson(x)),
       ),
+    );
+  }
+
+  /// Discovers movies matching the given filters (genre ids, original
+  /// language, origin country). Used to build dynamic rails such as
+  /// "Arabic Movies" or "Animation" without a dedicated endpoint per rail.
+  Future<List<MovieModel>> discoverMovies({
+    List<int>? genres,
+    String? originalLanguage,
+    String? originCountry,
+    int page = 1,
+    String language = 'en-US',
+  }) async {
+    return await handleDirectApiRequest<List<MovieModel>>(
+      httpMethod: HttpMethods.get,
+      endPoint: '/discover/movie',
+      queryParameters: {
+        'api_key': ApiConstants.apiKey,
+        'page': page,
+        'language': language,
+        if (genres != null && genres.isNotEmpty) 'with_genres': genres.join(','),
+        'with_original_language': ?originalLanguage,
+        'with_origin_country': ?originCountry,
+      },
+      fromJson: (json) => List<MovieModel>.from((json['results'] as List).map((x) {
+        x['media_type'] = 'movie';
+        return MovieModel.fromJson(x);
+      })),
+    );
+  }
+
+  /// Same as [discoverMovies] but for TV/series via `/discover/tv`.
+  Future<List<MovieModel>> discoverTv({
+    List<int>? genres,
+    String? originalLanguage,
+    String? originCountry,
+    int? withNetworks,
+    int page = 1,
+    String language = 'en-US',
+  }) async {
+    return await handleDirectApiRequest<List<MovieModel>>(
+      httpMethod: HttpMethods.get,
+      endPoint: '/discover/tv',
+      queryParameters: {
+        'api_key': ApiConstants.apiKey,
+        'page': page,
+        'language': language,
+        if (genres != null && genres.isNotEmpty) 'with_genres': genres.join(','),
+        'with_original_language': ?originalLanguage,
+        'with_origin_country': ?originCountry,
+        'with_networks': ?withNetworks,
+      },
+      fromJson: (json) => List<MovieModel>.from((json['results'] as List).map((x) {
+        x['media_type'] = 'tv';
+        return MovieModel.fromJson(x);
+      })),
     );
   }
 

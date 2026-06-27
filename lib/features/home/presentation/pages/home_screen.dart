@@ -6,6 +6,7 @@ import 'package:mo_tv/core/base/base_state.dart';
 import 'package:mo_tv/core/network/api_constants.dart';
 import 'package:mo_tv/core/services/service_locator.dart';
 import 'package:mo_tv/core/services/local_storage_service.dart';
+import 'package:mo_tv/core/services/app_locale_controller.dart';
 import 'package:mo_tv/core/presentation/widgets/shimmer_loading.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/features/video_player/presentation/pages/video_player_screen.dart';
@@ -13,6 +14,7 @@ import 'package:mo_tv/features/home/presentation/cubit/home_cubit.dart';
 import 'package:mo_tv/features/home/presentation/widgets/hero_banner.dart';
 import 'package:mo_tv/features/home/presentation/widgets/movie_carousel.dart';
 import 'package:mo_tv/features/home/presentation/widgets/platforms_list.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -28,6 +30,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   void initState() {
     super.initState();
     _loadHistory();
+    sl<AppLocaleController>().addListener(_onLocaleChanged);
   }
 
   @override
@@ -42,7 +45,12 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   @override
   void dispose() {
     routeObserver.unsubscribe(this);
+    sl<AppLocaleController>().removeListener(_onLocaleChanged);
     super.dispose();
+  }
+
+  void _onLocaleChanged() {
+    context.read<HomeCubit>().loadHomeData();
   }
 
   @override
@@ -110,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        child: const Text('Retry'),
+                        child: Text(AppLocalizations.of(context)!.retry),
                       ),
                     ],
                   ),
@@ -120,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
           } else if (state is SuccessState<HomeData>) {
             final homeData = state.data;
             final featuredMovies = homeData.trending.take(5).toList();
+            final l10n = AppLocalizations.of(context)!;
 
             return RefreshIndicator(
               color: const Color(0xFFE50914),
@@ -140,10 +149,38 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                       const SizedBox(height: 20),
                     ],
                     MovieCarousel(
-                        title: 'Trending Now', movies: homeData.trending),
-                    MovieCarousel(title: 'Popular', movies: homeData.popular),
+                        categoryId: 'trendingNow',
+                        title: l10n.railTrendingNow,
+                        movies: homeData.trending),
                     MovieCarousel(
-                        title: 'Top Rated', movies: homeData.topRated),
+                        categoryId: 'popular',
+                        title: l10n.railPopular,
+                        movies: homeData.popular),
+                    MovieCarousel(
+                        categoryId: 'topRated',
+                        title: l10n.railTopRated,
+                        movies: homeData.topRated),
+                    MovieCarousel(
+                        categoryId: 'arabicMovies',
+                        title: l10n.railArabicMovies,
+                        movies: homeData.arabicMovies),
+                    MovieCarousel(
+                        categoryId: 'arabicSeries',
+                        title: l10n.railArabicSeries,
+                        movies: homeData.arabicSeries),
+                    MovieCarousel(
+                        categoryId: 'animationMovies',
+                        title: l10n.railAnimationMovies,
+                        movies: homeData.animationMovies),
+                    MovieCarousel(
+                        categoryId: 'animationSeries',
+                        title: l10n.railAnimationSeries,
+                        movies: homeData.animationSeries),
+                    MovieCarousel(
+                        categoryId: 'dubbedAnimation',
+                        title: l10n.railDubbedAnimation,
+                        movies: homeData.dubbedAnimation,
+                        showDubbedBadge: true),
                     const SizedBox(height: 10),
                     const PlatformsList(),
                     const SizedBox(height: 40),
@@ -162,11 +199,11 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Text(
-            'Continue Watching',
-            style: TextStyle(
+            AppLocalizations.of(context)!.continueWatching,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 20,
               fontWeight: FontWeight.bold,

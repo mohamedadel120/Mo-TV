@@ -8,12 +8,14 @@ import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/core/presentation/widgets/shimmer_loading.dart';
 import 'package:mo_tv/features/movies/presentation/pages/movie_details_screen.dart';
 import 'package:mo_tv/features/profile/presentation/cubit/watchlist_cubit.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class WatchlistScreen extends StatelessWidget {
   const WatchlistScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider(
       create: (_) => sl<WatchlistCubit>()..loadWatchlist(),
       child: Scaffold(
@@ -25,9 +27,9 @@ class WatchlistScreen extends StatelessWidget {
             icon: const Icon(Icons.arrow_back, color: Colors.white),
             onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'My List',
-            style: TextStyle(
+          title: Text(
+            l10n.myList,
+            style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
               fontSize: 20,
@@ -51,18 +53,18 @@ class WatchlistScreen extends StatelessWidget {
                         size: 80,
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Your list is empty',
-                        style: TextStyle(
+                      Text(
+                        l10n.yourListIsEmpty,
+                        style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Add movies and TV shows to easily find them later.',
-                        style: TextStyle(
+                      Text(
+                        l10n.addMoviesToFindLater,
+                        style: const TextStyle(
                           color: Colors.grey,
                           fontSize: 14,
                         ),

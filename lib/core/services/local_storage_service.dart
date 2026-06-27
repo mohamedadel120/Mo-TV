@@ -1,15 +1,12 @@
 import 'dart:convert';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
-import 'package:mo_tv/features/movies/data/models/tv_show_details_model.dart';
 
 class LocalStorageService {
   static const String _watchlistKey = 'my_list_watchlist';
   static const String _watchHistoryKey = 'my_list_watch_history';
   static const String _searchHistoryKey = 'my_list_search_history';
-  static const String _downloadsKey = 'my_list_downloads';
-  static const String _downloadedEpisodesKey = 'my_list_downloaded_episodes';
+  static const String _appLanguageKey = 'app_language';
 
   final SharedPreferences _prefs;
 
@@ -146,83 +143,13 @@ class LocalStorageService {
     await _prefs.remove(_searchHistoryKey);
   }
 
-  // --- Downloads ---
+  // --- App Language ---
 
-  List<MovieModel> getDownloads() {
-    final listString = _prefs.getStringList(_downloadsKey) ?? [];
-    return listString.map((item) {
-      return MovieModel.fromJson(jsonDecode(item) as Map<String, dynamic>);
-    }).toList();
+  String getAppLanguage() {
+    return _prefs.getString(_appLanguageKey) ?? 'en';
   }
 
-  Future<void> addToDownloads(MovieModel movie) async {
-    final downloads = getDownloads();
-    if (!downloads.any((item) => item.id == movie.id)) {
-      downloads.insert(0, movie);
-      final listString = downloads.map((item) => jsonEncode(item.toJson())).toList();
-      await _prefs.setStringList(_downloadsKey, listString);
-    }
-  }
-
-  Future<void> removeFromDownloads(int movieId) async {
-    final downloads = getDownloads();
-    downloads.removeWhere((item) => item.id == movieId);
-    final listString = downloads.map((item) => jsonEncode(item.toJson())).toList();
-    await _prefs.setStringList(_downloadsKey, listString);
-  }
-
-  bool isDownloaded(int movieId) {
-    final downloads = getDownloads();
-    return downloads.any((item) => item.id == movieId);
-  }
-
-  // --- Episode Downloads ---
-
-  List<DownloadedEpisode> getDownloadedEpisodes() {
-    final listString = _prefs.getStringList(_downloadedEpisodesKey) ?? [];
-    return listString.map((item) {
-      return DownloadedEpisode.fromJson(jsonDecode(item) as Map<String, dynamic>);
-    }).toList();
-  }
-
-  Future<void> addToDownloadedEpisodes(MovieModel tvShow, int seasonNumber, EpisodeModel episode) async {
-    final list = getDownloadedEpisodes();
-    final alreadyExists = list.any((item) =>
-        item.tvShow.id == tvShow.id &&
-        item.seasonNumber == seasonNumber &&
-        item.episode.id == episode.id);
-
-    if (!alreadyExists) {
-      list.insert(0, DownloadedEpisode(
-        tvShow: tvShow,
-        seasonNumber: seasonNumber,
-        episode: episode,
-      ));
-      final listString = list.map((item) => jsonEncode(item.toJson())).toList();
-      await _prefs.setStringList(_downloadedEpisodesKey, listString);
-    }
-  }
-
-  Future<void> removeFromDownloadedEpisodes(int tvShowId, int seasonNumber, int episodeId) async {
-    final list = getDownloadedEpisodes();
-    list.removeWhere((item) =>
-        item.tvShow.id == tvShowId &&
-        item.seasonNumber == seasonNumber &&
-        item.episode.id == episodeId);
-    final listString = list.map((item) => jsonEncode(item.toJson())).toList();
-    await _prefs.setStringList(_downloadedEpisodesKey, listString);
-  }
-
-  bool isEpisodeDownloaded(int tvShowId, int seasonNumber, int episodeId) {
-    final list = getDownloadedEpisodes();
-    return list.any((item) =>
-        item.tvShow.id == tvShowId &&
-        item.seasonNumber == seasonNumber &&
-        item.episode.id == episodeId);
-  }
-
-  Future<String> getLocalVideoPath(String type, int id) async {
-    final directory = await getApplicationDocumentsDirectory();
-    return '${directory.path}/${type}_$id.mp4';
+  Future<void> setAppLanguage(String code) async {
+    await _prefs.setString(_appLanguageKey, code);
   }
 }

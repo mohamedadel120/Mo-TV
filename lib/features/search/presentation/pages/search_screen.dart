@@ -9,6 +9,7 @@ import 'package:mo_tv/core/services/local_storage_service.dart';
 import 'package:mo_tv/core/presentation/widgets/shimmer_loading.dart';
 import 'package:mo_tv/features/movies/presentation/pages/movie_details_screen.dart';
 import 'package:mo_tv/features/search/presentation/cubit/search_cubit.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -52,13 +53,14 @@ class _SearchScreenState extends State<SearchScreen> {
       create: (_) => sl<SearchCubit>(),
       child: Builder(
         builder: (context) {
+          final l10n = AppLocalizations.of(context)!;
           return Scaffold(
             backgroundColor: Colors.black,
             appBar: AppBar(
               backgroundColor: Colors.black,
-              title: const Text(
-                'Search',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              title: Text(
+                l10n.searchTitle,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
               ),
               elevation: 0,
             ),
@@ -73,7 +75,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: Colors.grey[900],
-                      hintText: 'Search for a movie, TV show...',
+                      hintText: l10n.searchHint,
                       hintStyle: const TextStyle(color: Colors.grey),
                       prefixIcon: const Icon(Icons.search, color: Colors.grey),
                       suffixIcon: _searchController.text.isNotEmpty
@@ -105,10 +107,10 @@ class _SearchScreenState extends State<SearchScreen> {
                       } else if (state is SuccessState) {
                         final results = state.data;
                         if (results.isEmpty) {
-                          return const Center(
+                          return Center(
                             child: Text(
-                              'No results found.',
-                              style: TextStyle(color: Colors.grey, fontSize: 16),
+                              l10n.noResultsFound,
+                              style: const TextStyle(color: Colors.grey, fontSize: 16),
                             ),
                           );
                         }
@@ -164,15 +166,15 @@ class _SearchScreenState extends State<SearchScreen> {
                         );
                       }
 
-                      return const Center(
+                      return Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.movie_creation_outlined, size: 80, color: Colors.grey),
-                            SizedBox(height: 16),
+                            const Icon(Icons.movie_creation_outlined, size: 80, color: Colors.grey),
+                            const SizedBox(height: 16),
                             Text(
-                              'Find your next favorite movie or show',
-                              style: TextStyle(color: Colors.grey, fontSize: 16),
+                              l10n.findNextFavorite,
+                              style: const TextStyle(color: Colors.grey, fontSize: 16),
                             ),
                           ],
                         ),
@@ -511,17 +513,18 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildRecentSearchesSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final recent = sl<LocalStorageService>().getRecentSearches();
     if (recent.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search, size: 64, color: Colors.white24),
-            SizedBox(height: 16),
+            const Icon(Icons.search, size: 64, color: Colors.white24),
+            const SizedBox(height: 16),
             Text(
-              'Search for movies or TV shows',
-              style: TextStyle(color: Colors.grey, fontSize: 16),
+              l10n.searchForMoviesOrShows,
+              style: const TextStyle(color: Colors.grey, fontSize: 16),
             ),
           ],
         ),
@@ -536,9 +539,9 @@ class _SearchScreenState extends State<SearchScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Recent Searches',
-                style: TextStyle(
+              Text(
+                l10n.recentSearches,
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -549,9 +552,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   sl<LocalStorageService>().clearRecentSearches();
                   setState(() {});
                 },
-                child: const Text(
-                  'Clear All',
-                  style: TextStyle(color: Color(0xFFE50914), fontSize: 14),
+                child: Text(
+                  l10n.clearAll,
+                  style: const TextStyle(color: Color(0xFFE50914), fontSize: 14),
                 ),
               ),
             ],

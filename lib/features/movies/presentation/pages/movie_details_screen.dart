@@ -11,7 +11,7 @@ import 'package:mo_tv/features/movies/presentation/cubit/movie_details_cubit.dar
 import 'package:mo_tv/features/movies/presentation/pages/actor_details_screen.dart';
 import 'package:mo_tv/features/video_player/presentation/pages/video_player_screen.dart';
 import 'package:mo_tv/features/profile/presentation/cubit/watchlist_cubit.dart';
-import 'package:mo_tv/features/movies/data/models/tv_show_details_model.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class MovieDetailsScreen extends StatefulWidget {
   final MovieModel movie;
@@ -33,6 +33,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final movie = widget.movie;
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider(
       create: (_) =>
           sl<MovieDetailsCubit>()..loadDetails(movie.id, movie.mediaType),
@@ -171,8 +172,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                             icon: const Icon(Icons.play_arrow, size: 28),
                             label: Text(
                               movie.mediaType == 'tv'
-                                  ? 'Play S${data.selectedSeasonNumber}:E1'
-                                  : 'Play',
+                                  ? l10n.playEpisode(data.selectedSeasonNumber, 1)
+                                  : l10n.play,
                               style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -208,8 +209,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                         SnackBar(
                                           content: Text(
                                             isFav
-                                                ? 'Removed from My List'
-                                                : 'Added to My List',
+                                                ? l10n.removedFromMyList
+                                                : l10n.addedToMyList,
                                           ),
                                           duration: const Duration(seconds: 2),
                                           backgroundColor: const Color(0xFFE50914),
@@ -227,9 +228,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                             size: 26,
                                           ),
                                           const SizedBox(height: 6),
-                                          const Text(
-                                            'My List',
-                                            style: TextStyle(
+                                          Text(
+                                            l10n.myList,
+                                            style: const TextStyle(
                                               color: Colors.grey,
                                               fontSize: 12,
                                             ),
@@ -242,26 +243,26 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                   InkWell(
                                     onTap: () {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Thank you for rating!'),
-                                          duration: Duration(seconds: 2),
+                                        SnackBar(
+                                          content: Text(l10n.thanksForRating),
+                                          duration: const Duration(seconds: 2),
                                         ),
                                       );
                                     },
-                                    child: const Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(
+                                          const Icon(
                                             Icons.thumb_up_alt_outlined,
                                             color: Colors.white,
                                             size: 26,
                                           ),
-                                          SizedBox(height: 6),
+                                          const SizedBox(height: 6),
                                           Text(
-                                            'Rate',
-                                            style: TextStyle(
+                                            l10n.rate,
+                                            style: const TextStyle(
                                               color: Colors.grey,
                                               fontSize: 12,
                                             ),
@@ -274,26 +275,26 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                   InkWell(
                                     onTap: () {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Link copied to clipboard!'),
-                                          duration: Duration(seconds: 2),
+                                        SnackBar(
+                                          content: Text(l10n.linkCopied),
+                                          duration: const Duration(seconds: 2),
                                         ),
                                       );
                                     },
-                                    child: const Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(
+                                          const Icon(
                                             Icons.share_outlined,
                                             color: Colors.white,
                                             size: 26,
                                           ),
-                                          SizedBox(height: 6),
+                                          const SizedBox(height: 6),
                                           Text(
-                                            'Share',
-                                            style: TextStyle(
+                                            l10n.share,
+                                            style: const TextStyle(
                                               color: Colors.grey,
                                               fontSize: 12,
                                             ),
@@ -308,9 +309,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                           ),
                         ),
                         const SizedBox(height: 24),
-                        const Text(
-                          'Overview',
-                          style: TextStyle(
+                        Text(
+                          l10n.overview,
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
@@ -375,9 +376,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Cast & Crew',
-          style: TextStyle(
+        Text(
+          AppLocalizations.of(context)!.castAndCrew,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -456,24 +457,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
 
   Widget _buildTvShowSection(
       BuildContext context, MovieDetailsStateData state) {
+    final l10n = AppLocalizations.of(context)!;
     final movie = widget.movie;
-    final downloadedEpisodesList = sl<LocalStorageService>().getDownloadedEpisodes();
-    final downloadedSeasons = downloadedEpisodesList
-        .where((ep) => ep.tvShow.id == movie.id)
-        .map((ep) => ep.seasonNumber)
-        .toSet()
-        .toList()
-      ..sort();
-
-    final displaySeasons = state.seasons.isNotEmpty
-        ? state.seasons
-        : downloadedSeasons.map((seasonNum) => SeasonModel(
-            id: seasonNum,
-            name: 'Season $seasonNum',
-            seasonNumber: seasonNum,
-            episodeCount: 0,
-            posterPath: '',
-          )).toList();
+    final displaySeasons = state.seasons;
 
     if (state.isLoadingSeasons && displaySeasons.isEmpty) {
       return const ShimmerBlock(width: double.infinity, height: 40);
@@ -486,12 +472,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
         ? state.selectedSeasonNumber
         : (displaySeasons.isNotEmpty ? displaySeasons.first.seasonNumber : 1);
 
-    final offlineEpisodes = downloadedEpisodesList
-        .where((ep) => ep.tvShow.id == movie.id && ep.seasonNumber == activeSeasonNumber)
-        .map((ep) => ep.episode)
-        .toList();
-
-    final displayEpisodes = state.episodes.isNotEmpty ? state.episodes : offlineEpisodes;
+    final displayEpisodes = state.episodes;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,9 +480,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Episodes',
-              style: TextStyle(
+            Text(
+              l10n.episodes,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -560,9 +541,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
             },
           )
         else if (displayEpisodes.isEmpty)
-          const Text(
-            'No episodes found for this season.',
-            style: TextStyle(color: Colors.grey),
+          Text(
+            l10n.noEpisodesForSeason,
+            style: const TextStyle(color: Colors.grey),
           )
         else
           ListView.builder(
@@ -675,7 +656,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                             Text(
                               episode.overview.isNotEmpty
                                   ? episode.overview
-                                  : 'No overview available.',
+                                  : l10n.noOverviewAvailable,
                               style: const TextStyle(
                                 color: Colors.grey,
                                 fontSize: 12,
@@ -741,9 +722,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'More Like This',
-          style: TextStyle(
+        Text(
+          AppLocalizations.of(context)!.moreLikeThis,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.white,

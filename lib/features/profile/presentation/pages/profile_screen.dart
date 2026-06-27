@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:mo_tv/features/profile/presentation/pages/app_settings_screen.dart';
 import 'package:mo_tv/features/profile/presentation/pages/watch_history_screen.dart';
 import 'package:mo_tv/features/profile/presentation/pages/watchlist_screen.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
-        title: const Text(
-          'My Profile',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.myProfile,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: ListView(
@@ -25,10 +28,10 @@ class ProfileScreen extends StatelessWidget {
             child: Icon(Icons.person, size: 60, color: Colors.white),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'User Profile',
+          Text(
+            l10n.userProfile,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -37,7 +40,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 40),
           ListTile(
             leading: const Icon(Icons.history, color: Colors.white),
-            title: const Text('Watch History', style: TextStyle(color: Colors.white)),
+            title: Text(l10n.watchHistory, style: const TextStyle(color: Colors.white)),
             trailing: const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
             onTap: () {
               Navigator.push(
@@ -48,7 +51,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.favorite_border, color: Colors.white),
-            title: const Text('My List', style: TextStyle(color: Colors.white)),
+            title: Text(l10n.myList, style: const TextStyle(color: Colors.white)),
             trailing: const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
             onTap: () {
               Navigator.push(
@@ -60,15 +63,14 @@ class ProfileScreen extends StatelessWidget {
 
           ListTile(
             leading: const Icon(Icons.settings, color: Colors.white),
-            title: const Text('App Settings', style: TextStyle(color: Colors.white)),
+            title: Text(l10n.appSettings, style: const TextStyle(color: Colors.white)),
             trailing: const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
-            onTap: () {},
-          ),
-          const SizedBox(height: 20),
-          ListTile(
-            leading: const Icon(Icons.logout, color: Color(0xFFE50914)),
-            title: const Text('Sign Out', style: TextStyle(color: Color(0xFFE50914))),
-            onTap: () {},
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AppSettingsScreen()),
+              );
+            },
           ),
         ],
       ),

@@ -1,0 +1,99 @@
+{
+  "@@locale": "en",
+
+  "navHome": "Home",
+  "navSearch": "Search",
+  "navProfile": "Profile",
+  "doubleTapExit": "Double tap back to exit the app",
+
+  "appName": "Mo TV",
+
+  "retry": "Retry",
+  "continueWatching": "Continue Watching",
+  "railTrendingNow": "Trending Now",
+  "railPopular": "Popular",
+  "railTopRated": "Top Rated",
+  "railArabicMovies": "Arabic Movies",
+  "railArabicSeries": "Arabic Series",
+  "railAnimationMovies": "Animation Movies",
+  "railAnimationSeries": "Animation Series",
+  "railDubbedAnimation": "Dubbed Animation",
+  "dubbedBadge": "Dubbed",
+  "viewAll": "View All",
+  "play": "Play",
+  "playEpisode": "Play S{season}:E{episode}",
+  "@playEpisode": {
+    "placeholders": {
+      "season": {"type": "int"},
+      "episode": {"type": "int"}
+    }
+  },
+
+  "overview": "Overview",
+  "castAndCrew": "Cast & Crew",
+  "episodes": "Episodes",
+  "moreLikeThis": "More Like This",
+  "myList": "My List",
+  "rate": "Rate",
+  "share": "Share",
+  "removedFromMyList": "Removed from My List",
+  "addedToMyList": "Added to My List",
+  "thanksForRating": "Thank you for rating!",
+  "linkCopied": "Link copied to clipboard!",
+  "noEpisodesForSeason": "No episodes found for this season.",
+  "noOverviewAvailable": "No overview available.",
+
+  "role": "Role",
+  "born": "Born",
+  "placeOfBirth": "Place of Birth",
+  "died": "Died",
+  "biography": "Biography",
+  "showLess": "Show Less",
+  "readMore": "Read More",
+  "tabMovies": "Movies",
+  "tabTvSeries": "TV Series",
+  "noContentForCategory": "No content found for this category.",
+
+  "searchTitle": "Search",
+  "searchHint": "Search for a movie, TV show...",
+  "noResultsFound": "No results found.",
+  "findNextFavorite": "Find your next favorite movie or show",
+  "searchForMoviesOrShows": "Search for movies or TV shows",
+  "recentSearches": "Recent Searches",
+  "clearAll": "Clear All",
+
+  "yourListIsEmpty": "Your list is empty",
+  "addMoviesToFindLater": "Add movies and TV shows to easily find them later.",
+
+  "watchHistory": "Watch History",
+  "clearHistory": "Clear History",
+  "clearHistoryConfirm": "Are you sure you want to clear your watch history?",
+  "cancel": "Cancel",
+  "clear": "Clear",
+  "watchHistoryCleared": "Watch history cleared",
+  "noWatchHistory": "No watch history",
+  "watchHistoryEmptyHint": "Movies and TV shows you watch will appear here.",
+
+  "myProfile": "My Profile",
+  "userProfile": "User Profile",
+  "appSettings": "App Settings",
+
+  "contentLanguage": "CONTENT LANGUAGE",
+  "contentLanguageHint": "Mirrors the app layout to right-to-left and requests Arabic titles/descriptions from TMDB where available.",
+
+  "productionStudios": "Production Studios",
+  "noMoviesForPlatform": "No movies found for this platform.",
+
+  "youAreOffline": "You are offline",
+  "connectToInternetToWatch": "Please connect to the internet to watch this title.",
+  "goBack": "Go Back",
+  "selectStreamingServer": "Select Streaming Server",
+  "switchServer": "Switch Server",
+  "seasonEpisodeLabel": "Season {season}, Episode {episode}",
+  "@seasonEpisodeLabel": {
+    "placeholders": {
+      "season": {"type": "int"},
+      "episode": {"type": "int"}
+    }
+  }
+}

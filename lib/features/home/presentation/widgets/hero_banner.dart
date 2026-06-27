@@ -5,6 +5,7 @@ import 'package:mo_tv/core/network/api_constants.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/features/movies/presentation/pages/movie_details_screen.dart';
 import 'package:mo_tv/features/video_player/presentation/pages/video_player_screen.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class HeroBanner extends StatefulWidget {
   final List<MovieModel> featuredMovies;
@@ -160,9 +161,9 @@ class _HeroBannerState extends State<HeroBanner> {
                                     );
                                   },
                                   icon: const Icon(Icons.play_arrow, size: 28),
-                                  label: const Text(
-                                    'Play',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                  label: Text(
+                                    AppLocalizations.of(context)!.play,
+                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 10),

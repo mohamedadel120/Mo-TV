@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:mo_tv/features/home/presentation/pages/home_screen.dart';
 import 'package:mo_tv/features/search/presentation/pages/search_screen.dart';
 import 'package:mo_tv/features/profile/presentation/pages/profile_screen.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -23,11 +24,12 @@ class _MainPageState extends State<MainPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        
+
         if (_currentIndex != 0) {
           setState(() {
             _currentIndex = 0;
@@ -36,13 +38,13 @@ class _MainPageState extends State<MainPage> {
         }
 
         final now = DateTime.now();
-        if (_lastPressedAt == null || 
+        if (_lastPressedAt == null ||
             now.difference(_lastPressedAt!) > const Duration(seconds: 2)) {
           _lastPressedAt = now;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Double tap back to exit the app'),
-              duration: Duration(seconds: 2),
+            SnackBar(
+              content: Text(l10n.doubleTapExit),
+              duration: const Duration(seconds: 2),
               backgroundColor: Colors.red,
             ),
           );
@@ -60,21 +62,21 @@ class _MainPageState extends State<MainPage> {
               _currentIndex = index;
             });
           },
-          items: const [
+          items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Home',
+              icon: const Icon(Icons.home_outlined),
+              activeIcon: const Icon(Icons.home),
+              label: l10n.navHome,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.search_outlined),
-              activeIcon: Icon(Icons.search),
-              label: 'Search',
+              icon: const Icon(Icons.search_outlined),
+              activeIcon: const Icon(Icons.search),
+              label: l10n.navSearch,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profile',
+              icon: const Icon(Icons.person_outline),
+              activeIcon: const Icon(Icons.person),
+              label: l10n.navProfile,
             ),
           ],
         ),

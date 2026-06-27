@@ -5,6 +5,7 @@ import 'package:mo_tv/core/services/service_locator.dart';
 import 'package:mo_tv/core/services/local_storage_service.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/features/movies/presentation/pages/movie_details_screen.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class WatchHistoryScreen extends StatefulWidget {
   const WatchHistoryScreen({super.key});
@@ -29,20 +30,21 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
   }
 
   Future<void> _clearHistory() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.grey[950],
-        title: const Text('Clear History', style: TextStyle(color: Colors.white)),
-        content: const Text('Are you sure you want to clear your watch history?', style: TextStyle(color: Colors.white70)),
+        title: Text(l10n.clearHistory, style: const TextStyle(color: Colors.white)),
+        content: Text(l10n.clearHistoryConfirm, style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Clear', style: TextStyle(color: Color(0xFFE50914))),
+            child: Text(l10n.clear, style: const TextStyle(color: Color(0xFFE50914))),
           ),
         ],
       ),
@@ -53,7 +55,7 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
       _loadHistory();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Watch history cleared')),
+          SnackBar(content: Text(l10n.watchHistoryCleared)),
         );
       }
     }
@@ -61,6 +63,7 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -70,9 +73,9 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Watch History',
-          style: TextStyle(
+        title: Text(
+          l10n.watchHistory,
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
             fontSize: 20,
@@ -83,7 +86,7 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
             IconButton(
               icon: const Icon(Icons.delete_sweep, color: Color(0xFFE50914)),
               onPressed: _clearHistory,
-              tooltip: 'Clear History',
+              tooltip: l10n.clearHistory,
             ),
         ],
       ),
@@ -98,18 +101,18 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
                     size: 80,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'No watch history',
-                    style: TextStyle(
+                  Text(
+                    l10n.noWatchHistory,
+                    style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Movies and TV shows you watch will appear here.',
-                    style: TextStyle(
+                  Text(
+                    l10n.watchHistoryEmptyHint,
+                    style: const TextStyle(
                       color: Colors.grey,
                       fontSize: 14,
                     ),

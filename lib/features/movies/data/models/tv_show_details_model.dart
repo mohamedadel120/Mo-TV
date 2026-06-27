@@ -1,5 +1,3 @@
-import 'package:mo_tv/features/movies/data/models/movie_model.dart';
-
 class SeasonModel {
   final int id;
   final String name;
@@ -63,33 +61,5 @@ class EpisodeModel {
       'still_path': stillPath,
       'air_date': airDate,
     };
-  }
-}
-
-class DownloadedEpisode {
-  final MovieModel tvShow;
-  final int seasonNumber;
-  final EpisodeModel episode;
-
-  DownloadedEpisode({
-    required this.tvShow,
-    required this.seasonNumber,
-    required this.episode,
-  });
-
-  Map<String, dynamic> toJson() {
-    return {
-      'tvShow': tvShow.toJson(),
-      'seasonNumber': seasonNumber,
-      'episode': episode.toJson(),
-    };
-  }
-
-  factory DownloadedEpisode.fromJson(Map<String, dynamic> json) {
-    return DownloadedEpisode(
-      tvShow: MovieModel.fromJson(json['tvShow'] as Map<String, dynamic>),
-      seasonNumber: json['seasonNumber'] as int,
-      episode: EpisodeModel.fromJson(json['episode'] as Map<String, dynamic>),
-    );
   }
 }

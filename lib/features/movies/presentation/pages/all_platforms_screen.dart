@@ -4,6 +4,7 @@ import 'package:mo_tv/features/movies/data/repositories/movie_repository.dart';
 import 'package:mo_tv/core/presentation/widgets/shimmer_loading.dart';
 import 'package:mo_tv/features/home/presentation/widgets/platform_item.dart';
 import 'package:mo_tv/features/home/presentation/widgets/platform_card.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class AllPlatformsScreen extends StatefulWidget {
   const AllPlatformsScreen({super.key});
@@ -150,9 +151,9 @@ class _AllPlatformsScreenState extends State<AllPlatformsScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         elevation: 0,
-        title: const Text(
-          'Production Studios',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context)!.productionStudios,
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
           ),

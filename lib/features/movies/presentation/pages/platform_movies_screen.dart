@@ -7,6 +7,7 @@ import 'package:mo_tv/core/services/service_locator.dart';
 import 'package:mo_tv/core/presentation/widgets/shimmer_placeholder.dart';
 import 'package:mo_tv/features/movies/presentation/cubit/platform_movies_cubit.dart';
 import 'package:mo_tv/features/movies/presentation/pages/movie_details_screen.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class PlatformMoviesScreen extends StatefulWidget {
   final String platformName;
@@ -88,10 +89,10 @@ class _PlatformMoviesScreenState extends State<PlatformMoviesScreen> {
               final data = state.data;
               final movies = data.movies;
               if (movies.isEmpty) {
-                return const Center(
+                return Center(
                   child: Text(
-                    'No movies found for this platform.',
-                    style: TextStyle(color: Colors.grey, fontSize: 16),
+                    AppLocalizations.of(context)!.noMoviesForPlatform,
+                    style: const TextStyle(color: Colors.grey, fontSize: 16),
                   ),
                 );
               }

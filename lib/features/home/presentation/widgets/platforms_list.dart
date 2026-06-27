@@ -5,6 +5,7 @@ import 'package:mo_tv/features/movies/presentation/pages/all_platforms_screen.da
 import 'package:mo_tv/core/presentation/widgets/shimmer_loading.dart';
 import 'package:mo_tv/features/home/presentation/widgets/platform_item.dart';
 import 'package:mo_tv/features/home/presentation/widgets/platform_card.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class PlatformsList extends StatefulWidget {
   const PlatformsList({super.key});
@@ -149,9 +150,9 @@ class _PlatformsListState extends State<PlatformsList> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Production Studios',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context)!.productionStudios,
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -167,9 +168,9 @@ class _PlatformsListState extends State<PlatformsList> {
                     ),
                   );
                 },
-                child: const Text(
-                  'View All',
-                  style: TextStyle(
+                child: Text(
+                  AppLocalizations.of(context)!.viewAll,
+                  style: const TextStyle(
                     color: Color(0xFFE50914),
                     fontSize: 14,
                     fontWeight: FontWeight.w600,

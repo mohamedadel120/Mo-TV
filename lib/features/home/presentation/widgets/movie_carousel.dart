@@ -4,15 +4,20 @@ import 'package:mo_tv/core/network/api_constants.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/features/movies/presentation/pages/movie_details_screen.dart';
 import 'package:mo_tv/features/movies/presentation/pages/category_movies_screen.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class MovieCarousel extends StatelessWidget {
+  final String categoryId;
   final String title;
   final List<MovieModel> movies;
+  final bool showDubbedBadge;
 
   const MovieCarousel({
     super.key,
+    required this.categoryId,
     required this.title,
     required this.movies,
+    this.showDubbedBadge = false,
   });
 
   @override
@@ -41,15 +46,16 @@ class MovieCarousel extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (_) => CategoryMoviesScreen(
+                        categoryId: categoryId,
                         title: title,
                         initialMovies: movies,
                       ),
                     ),
                   );
                 },
-                child: const Text(
-                  'View All',
-                  style: TextStyle(
+                child: Text(
+                  AppLocalizations.of(context)!.viewAll,
+                  style: const TextStyle(
                     color: Color(0xFFE50914),
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -88,6 +94,27 @@ class MovieCarousel extends StatelessWidget {
                       fit: BoxFit.cover,
                     ),
                   ),
+                  child: showDubbedBadge
+                      ? Align(
+                          alignment: AlignmentDirectional.topStart,
+                          child: Container(
+                            margin: const EdgeInsets.all(6),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE50914),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              AppLocalizations.of(context)!.dubbedBadge,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
               );
             },

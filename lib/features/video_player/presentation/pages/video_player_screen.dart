@@ -1,15 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:video_player/video_player.dart';
-import 'package:chewie/chewie.dart';
 import 'package:mo_tv/core/network/api_constants.dart';
 import 'package:mo_tv/core/services/service_locator.dart';
 import 'package:mo_tv/core/services/local_storage_service.dart';
+import 'package:mo_tv/core/services/app_locale_controller.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class VideoPlayerScreen extends StatefulWidget {
   final MovieModel movie;
@@ -29,28 +29,38 @@ class VideoPlayerScreen extends StatefulWidget {
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   WebViewController? _controller;
-  VideoPlayerController? _videoPlayerController;
-  ChewieController? _chewieController;
   bool _isLoading = true;
   StreamingServer _currentServer = StreamingServer.vidLink;
 
   bool _isOffline = false;
-  bool _isDownloaded = false;
-  int? _resolvedEpisodeId;
 
-  // Offline mock playback state
-  bool _isPlaying = true;
+  // Background fallback progress estimate, used only when the JS bridge
+  // below can't reach the page's real <video> element (e.g. it's nested in
+  // a cross-origin iframe). Never shown in the UI directly.
   Duration _currentPosition = Duration.zero;
   Duration _totalDuration = Duration.zero;
   Timer? _playbackTimer;
 
+  // Passive progress reporting from the WebView's own <video> element, when
+  // reachable — used only to save accurate "Continue Watching" progress.
+  // No visible controls are driven by this; the embed page keeps its own
+  // player skin and controls untouched.
+  bool _webVideoFound = false;
+  Duration _webPosition = Duration.zero;
+  Duration _webDuration = Duration.zero;
+  bool _orientationLocked = true;
+
+  /// Requests Arabic subtitles by default on servers that support it
+  /// (vidsrc.xyz/vidsrc.to), when the app's content language is set to Arabic.
+  String? get _subtitleLanguage => sl<AppLocaleController>().value == 'ar' ? 'ar' : null;
+
   @override
   void initState() {
     super.initState();
-    
+
     // Add to continue watching history
     sl<LocalStorageService>().addToWatchHistory(widget.movie);
-    
+
     // Force landscape mode and full screen
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
@@ -58,149 +68,39 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
-    _checkOfflineAndDownloadStatus();
+    _checkConnectionAndStart();
   }
 
-  Future<void> _checkOfflineAndDownloadStatus() async {
-    // 1. Check if downloaded
-    if (widget.movie.mediaType == 'tv') {
-      final list = sl<LocalStorageService>().getDownloadedEpisodes();
-      try {
-        final match = list.firstWhere((item) =>
-            item.tvShow.id == widget.movie.id &&
-            item.seasonNumber == widget.season &&
-            item.episode.episodeNumber == widget.episode);
-        _isDownloaded = true;
-        _resolvedEpisodeId = match.episode.id;
-      } catch (_) {
-        _isDownloaded = false;
-      }
-    } else {
-      _isDownloaded = sl<LocalStorageService>().isDownloaded(widget.movie.id);
-    }
-
-    // 2. Check connection
+  Future<void> _checkConnectionAndStart() async {
     try {
       final result = await InternetAddress.lookup('google.com')
           .timeout(const Duration(seconds: 2));
-      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        _isOffline = false;
-      } else {
-        _isOffline = true;
-      }
+      _isOffline = result.isEmpty || result[0].rawAddress.isEmpty;
     } catch (_) {
       _isOffline = true;
     }
 
-    if (_isOffline && !_isDownloaded) {
+    if (_isOffline) {
       setState(() {
         _isLoading = false;
       });
       return;
     }
 
-    if (_isDownloaded && _isOffline) {
-      final type = widget.movie.mediaType == 'tv' ? 'episode' : 'movie';
-      final id = widget.movie.mediaType == 'tv' ? _resolvedEpisodeId : widget.movie.id;
-      
-      if (id != null) {
-        final localPath = await sl<LocalStorageService>().getLocalVideoPath(type, id);
-        final file = File(localPath);
-        
-        debugPrint("Offline File Check: path=${file.path}, exists=${await file.exists()}");
-        if (await file.exists()) {
-          final size = await file.length();
-          debugPrint("Offline File Size: $size bytes");
-          try {
-            _videoPlayerController = VideoPlayerController.file(file);
-            await _videoPlayerController!.initialize();
-            debugPrint("Offline VideoPlayerController initialized successfully!");
-            
-            // Seek to saved progress
-            final savedProgress = widget.movie.mediaType == 'tv'
-                ? sl<LocalStorageService>().getEpisodeProgress(widget.movie.id, widget.season, widget.episode)
-                : sl<LocalStorageService>().getMovieProgress(widget.movie.id);
-            if (savedProgress > 0.01 && savedProgress < 0.99) {
-              final seconds = (_videoPlayerController!.value.duration.inSeconds * savedProgress).toInt();
-              await _videoPlayerController!.seekTo(Duration(seconds: seconds));
-            }
+    _initWebView();
 
-            // Listen and save progress periodically
-            _videoPlayerController!.addListener(() {
-              final val = _videoPlayerController!.value;
-              if (val.duration.inSeconds > 0) {
-                final progress = val.position.inSeconds / val.duration.inSeconds;
-                if (val.position.inSeconds % 5 == 0) {
-                  _saveProgressDirect(progress);
-                }
-              }
-            });
-            
-            _chewieController = ChewieController(
-              videoPlayerController: _videoPlayerController!,
-              autoPlay: true,
-              looping: false,
-              aspectRatio: _videoPlayerController!.value.aspectRatio,
-              allowFullScreen: true,
-              placeholder: Container(
-                color: Colors.black,
-                child: const Center(
-                  child: CircularProgressIndicator(color: Color(0xFFE50914)),
-                ),
-              ),
-              errorBuilder: (context, errorMessage) {
-                return Center(
-                  child: Text(
-                    errorMessage,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                );
-              },
-            );
-            debugPrint("ChewieController initialized successfully!");
-          } catch (e, stackTrace) {
-            debugPrint("Error initializing chewie: $e\n$stackTrace");
-          }
-        } else {
-          debugPrint("Offline File does not exist at: ${file.path}");
-        }
-      }
+    _totalDuration = widget.movie.mediaType == 'tv'
+        ? const Duration(minutes: 45)
+        : const Duration(hours: 2, minutes: 15);
 
-      if (_chewieController == null) {
-        _totalDuration = widget.movie.mediaType == 'tv'
-            ? const Duration(minutes: 45)
-            : const Duration(hours: 2, minutes: 15);
-        
-        final savedProgress = widget.movie.mediaType == 'tv'
-            ? sl<LocalStorageService>().getEpisodeProgress(widget.movie.id, widget.season, widget.episode)
-            : sl<LocalStorageService>().getMovieProgress(widget.movie.id);
-        if (savedProgress > 0.01 && savedProgress < 0.99) {
-          _currentPosition = Duration(seconds: (_totalDuration.inSeconds * savedProgress).toInt());
-        }
-        
-        _startPlaybackTimer();
-      }
-      
-      setState(() {
-        _isLoading = false;
-      });
-    } else {
-      _initWebView();
-      
-      // Initialize duration and timer for online streaming progress tracking
-      _totalDuration = widget.movie.mediaType == 'tv'
-          ? const Duration(minutes: 45)
-          : const Duration(hours: 2, minutes: 15);
-      
-      final savedProgress = widget.movie.mediaType == 'tv'
-          ? sl<LocalStorageService>().getEpisodeProgress(widget.movie.id, widget.season, widget.episode)
-          : sl<LocalStorageService>().getMovieProgress(widget.movie.id);
-      if (savedProgress > 0.01 && savedProgress < 0.99) {
-        _currentPosition = Duration(seconds: (_totalDuration.inSeconds * savedProgress).toInt());
-      }
-      
-      _startPlaybackTimer();
+    final savedProgress = widget.movie.mediaType == 'tv'
+        ? sl<LocalStorageService>().getEpisodeProgress(widget.movie.id, widget.season, widget.episode)
+        : sl<LocalStorageService>().getMovieProgress(widget.movie.id);
+    if (savedProgress > 0.01 && savedProgress < 0.99) {
+      _currentPosition = Duration(seconds: (_totalDuration.inSeconds * savedProgress).toInt());
     }
+
+    _startPlaybackTimer();
   }
 
   void _initWebView() {
@@ -210,24 +110,27 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       season: widget.season,
       episode: widget.episode,
       server: _currentServer,
+      subtitleLanguage: _subtitleLanguage,
     );
 
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0x00000000))
+      ..addJavaScriptChannel('MoTvBridge', onMessageReceived: _onBridgeMessage)
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (String url) {
             setState(() {
               _isLoading = false;
             });
+            _controller?.runJavaScript(_playerBridgeScript);
           },
           onNavigationRequest: (NavigationRequest request) {
             final url = request.url.toLowerCase();
-            if (url.contains('vidlink.pro') || 
-                url.contains('vidsrc') || 
+            if (url.contains('vidlink.pro') ||
+                url.contains('vidsrc') ||
                 url.contains('embed.su') ||
-                url.contains('cloudnest') || 
+                url.contains('cloudnest') ||
                 url.contains('player') ||
                 url.contains('about:blank')) {
               return NavigationDecision.navigate;
@@ -240,11 +143,108 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       ..loadRequest(Uri.parse(videoUrl));
   }
 
+  /// Looks for a `<video>` element reachable from the WebView's top frame
+  /// (including same-origin nested iframes — cross-origin iframes can't be
+  /// reached and are silently skipped) and bridges its play/pause/time
+  /// state back to Dart via the `MoTvBridge` JavaScript channel.
+  static const String _playerBridgeScript = '''
+(function() {
+  function findVideoDeep(doc) {
+    try {
+      var v = doc.querySelector('video');
+      if (v) return v;
+      var iframes = doc.querySelectorAll('iframe');
+      for (var i = 0; i < iframes.length; i++) {
+        try {
+          var innerDoc = iframes[i].contentDocument || iframes[i].contentWindow.document;
+          if (innerDoc) {
+            var found = findVideoDeep(innerDoc);
+            if (found) return found;
+          }
+        } catch (e) {}
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function attach(video) {
+    if (!video || video.__moTvBound) return true;
+    video.__moTvBound = true;
+    function report(type) {
+      try {
+        window.MoTvBridge.postMessage(JSON.stringify({
+          type: type,
+          playing: !video.paused,
+          currentTime: video.currentTime || 0,
+          duration: video.duration || 0
+        }));
+      } catch (e) {}
+    }
+    video.addEventListener('loadedmetadata', function() { report('found'); });
+    video.addEventListener('timeupdate', function() { report('progress'); });
+    video.addEventListener('play', function() { report('progress'); });
+    video.addEventListener('pause', function() { report('progress'); });
+    video.addEventListener('ended', function() { report('ended'); });
+    report('found');
+    return true;
+  }
+
+  function scan() {
+    var video = findVideoDeep(document);
+    return video ? attach(video) : false;
+  }
+
+  if (!scan()) {
+    var attempts = 0;
+    var interval = setInterval(function() {
+      attempts++;
+      if (scan() || attempts > 20) clearInterval(interval);
+    }, 500);
+  }
+})();
+''';
+
+  void _onBridgeMessage(JavaScriptMessage message) {
+    Map<String, dynamic> data;
+    try {
+      data = jsonDecode(message.message) as Map<String, dynamic>;
+    } catch (_) {
+      return;
+    }
+
+    final duration = ((data['duration'] as num?) ?? 0).toDouble();
+    final currentTime = ((data['currentTime'] as num?) ?? 0).toDouble();
+
+    setState(() {
+      _webVideoFound = true;
+      _webDuration = Duration(milliseconds: (duration * 1000).round());
+      _webPosition = Duration(milliseconds: (currentTime * 1000).round());
+    });
+
+    if (duration > 0 && currentTime.toInt() % 5 == 0) {
+      _saveProgressDirect(currentTime / duration);
+    }
+  }
+
+  void _toggleOrientationLock() {
+    setState(() {
+      _orientationLocked = !_orientationLocked;
+    });
+    SystemChrome.setPreferredOrientations(
+      _orientationLocked
+          ? [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
+          : DeviceOrientation.values,
+    );
+  }
+
   void _loadVideo(StreamingServer server) {
     if (_controller == null) return;
     setState(() {
       _currentServer = server;
       _isLoading = true;
+      _webVideoFound = false;
+      _webPosition = Duration.zero;
+      _webDuration = Duration.zero;
     });
     final videoUrl = ApiConstants.videoUrl(
       widget.movie.id,
@@ -252,6 +252,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       season: widget.season,
       episode: widget.episode,
       server: server,
+      subtitleLanguage: _subtitleLanguage,
     );
     _controller!.loadRequest(Uri.parse(videoUrl));
   }
@@ -259,19 +260,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   void _startPlaybackTimer() {
     _playbackTimer?.cancel();
     _playbackTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_isPlaying) {
-        setState(() {
-          if (_currentPosition < _totalDuration) {
-            _currentPosition += const Duration(seconds: 1);
-            if (_currentPosition.inSeconds % 5 == 0) {
-              _saveCurrentProgress();
-            }
-          } else {
-            _isPlaying = false;
-            _playbackTimer?.cancel();
-            _saveCurrentProgress();
-          }
-        });
+      if (_currentPosition < _totalDuration) {
+        _currentPosition += const Duration(seconds: 1);
+        if (_currentPosition.inSeconds % 5 == 0) {
+          _saveCurrentProgress();
+        }
+      } else {
+        _playbackTimer?.cancel();
+        _saveCurrentProgress();
       }
     });
   }
@@ -300,28 +296,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   void _saveCurrentProgress() {
     double progress = 0.0;
-    if (_chewieController != null && _videoPlayerController != null) {
-      final duration = _videoPlayerController!.value.duration.inSeconds;
-      if (duration > 0) {
-        progress = _videoPlayerController!.value.position.inSeconds / duration;
-      }
-    } else {
-      if (_totalDuration.inSeconds > 0) {
-        progress = _currentPosition.inSeconds / _totalDuration.inSeconds;
-      }
+    if (_webVideoFound && _webDuration.inSeconds > 0) {
+      progress = _webPosition.inSeconds / _webDuration.inSeconds;
+    } else if (_totalDuration.inSeconds > 0) {
+      progress = _currentPosition.inSeconds / _totalDuration.inSeconds;
     }
     _saveProgressDirect(progress);
-  }
-
-  String _formatDuration(Duration duration) {
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(60);
-    final seconds = duration.inSeconds.remainder(60);
-    if (hours > 0) {
-      return '$hours:${twoDigits(minutes)}:${twoDigits(seconds)}';
-    }
-    return '$minutes:${twoDigits(seconds)}';
   }
 
   void _showServerSelection(BuildContext context) {
@@ -331,13 +311,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         return AlertDialog(
           backgroundColor: Colors.grey[950],
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.dns, color: Color(0xFFE50914)),
-              SizedBox(width: 10),
+              const Icon(Icons.dns, color: Color(0xFFE50914)),
+              const SizedBox(width: 10),
               Text(
-                'Select Streaming Server',
-                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                AppLocalizations.of(context)!.selectStreamingServer,
+                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -373,8 +353,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                           fontSize: 12,
                         ),
                       ),
-                      trailing: isSelected 
-                          ? const Icon(Icons.check_circle, color: Color(0xFFE50914)) 
+                      trailing: isSelected
+                          ? const Icon(Icons.check_circle, color: Color(0xFFE50914))
                           : null,
                       onTap: () {
                         Navigator.pop(context);
@@ -395,8 +375,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   void dispose() {
     _saveCurrentProgress();
     _playbackTimer?.cancel();
-    _chewieController?.dispose();
-    _videoPlayerController?.dispose();
     // Restore portrait orientation and standard system UI mode
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -406,266 +384,38 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     super.dispose();
   }
 
-  Widget _buildOfflinePlayer() {
-    if (_isOffline && !_isDownloaded) {
-      return Container(
-        color: Colors.black,
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.wifi_off, size: 80, color: Colors.white24),
-              const SizedBox(height: 20),
-              const Text(
-                'You are offline',
-                style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Please download this title first or connect to the internet.',
-                style: TextStyle(color: Colors.grey, fontSize: 14),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE50914),
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('Go Back'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (_chewieController != null) {
-      return Stack(
-        children: [
-          Chewie(controller: _chewieController!),
-          Positioned(
-            top: 24,
-            right: 24,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.black54,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: Colors.green, width: 1),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.offline_pin, color: Colors.green, size: 14),
-                  SizedBox(width: 4),
-                  Text(
-                    'OFFLINE MODE',
-                    style: TextStyle(
-                      color: Colors.green,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
+  Widget _buildOfflineMessage() {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       color: Colors.black,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.25,
-              child: widget.movie.backdropPath.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: ApiConstants.imageUrl(widget.movie.backdropPath),
-                      fit: BoxFit.cover,
-                      errorWidget: (context, url, error) => const SizedBox.shrink(),
-                    )
-                  : const SizedBox.shrink(),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.wifi_off, size: 80, color: Colors.white24),
+            const SizedBox(height: 20),
+            Text(
+              l10n.youAreOffline,
+              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
             ),
-          ),
-          Center(
-            child: CircleAvatar(
-              radius: 40,
-              backgroundColor: Colors.black54,
-              child: IconButton(
-                iconSize: 48,
-                icon: Icon(
-                  _isPlaying ? Icons.pause : Icons.play_arrow,
-                  color: Colors.white,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _isPlaying = !_isPlaying;
-                    if (_isPlaying) {
-                      _startPlaybackTimer();
-                    } else {
-                      _playbackTimer?.cancel();
-                    }
-                  });
-                },
+            const SizedBox(height: 8),
+            Text(
+              l10n.connectToInternetToWatch,
+              style: const TextStyle(color: Colors.grey, fontSize: 14),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE50914),
+                foregroundColor: Colors.white,
               ),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text(l10n.goBack),
             ),
-          ),
-          Positioned(
-            top: 24,
-            left: 24,
-            right: 24,
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        widget.movie.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (widget.movie.mediaType == 'tv')
-                        Text(
-                          'Season ${widget.season}, Episode ${widget.episode}',
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.green.withAlpha(51),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: Colors.green, width: 1),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.download_done, color: Colors.green, size: 14),
-                      SizedBox(width: 4),
-                      Text(
-                        'OFFLINE MODE',
-                        style: TextStyle(
-                          color: Colors.green,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            bottom: 30,
-            left: 30,
-            right: 30,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      _formatDuration(_currentPosition),
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
-                    ),
-                    Expanded(
-                      child: SliderTheme(
-                        data: SliderTheme.of(context).copyWith(
-                          activeTrackColor: const Color(0xFFE50914),
-                          inactiveTrackColor: Colors.white24,
-                          thumbColor: const Color(0xFFE50914),
-                          trackHeight: 4,
-                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                        ),
-                        child: Slider(
-                          value: _currentPosition.inSeconds.toDouble(),
-                          min: 0.0,
-                          max: _totalDuration.inSeconds.toDouble(),
-                          onChanged: (val) {
-                            setState(() {
-                              _currentPosition = Duration(seconds: val.toInt());
-                            });
-                          },
-                        ),
-                      ),
-                    ),
-                    Text(
-                      _formatDuration(_totalDuration),
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.replay_10, color: Colors.white, size: 28),
-                      onPressed: () {
-                        setState(() {
-                          _currentPosition = Duration(
-                            seconds: (_currentPosition.inSeconds - 10).clamp(0, _totalDuration.inSeconds),
-                          );
-                        });
-                      },
-                    ),
-                    const SizedBox(width: 30),
-                    IconButton(
-                      icon: Icon(
-                        _isPlaying ? Icons.pause : Icons.play_arrow,
-                        color: Colors.white,
-                        size: 36,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _isPlaying = !_isPlaying;
-                          if (_isPlaying) {
-                            _startPlaybackTimer();
-                          } else {
-                            _playbackTimer?.cancel();
-                          }
-                        });
-                      },
-                    ),
-                    const SizedBox(width: 30),
-                    IconButton(
-                      icon: const Icon(Icons.forward_10, color: Colors.white, size: 28),
-                      onPressed: () {
-                        setState(() {
-                          _currentPosition = Duration(
-                            seconds: (_currentPosition.inSeconds + 10).clamp(0, _totalDuration.inSeconds),
-                          );
-                        });
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -694,18 +444,30 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
               ),
               actions: [
                 IconButton(
+                  icon: Icon(
+                    _orientationLocked ? Icons.screen_lock_rotation : Icons.screen_rotation,
+                    color: Colors.white,
+                  ),
+                  onPressed: _toggleOrientationLock,
+                ),
+                IconButton(
                   icon: const Icon(Icons.dns, color: Colors.white),
                   onPressed: () => _showServerSelection(context),
-                  tooltip: 'Switch Server',
+                  tooltip: AppLocalizations.of(context)!.switchServer,
                 ),
               ],
             ),
       body: Stack(
         children: [
           if (_controller != null)
-            WebViewWidget(controller: _controller!)
+            Center(
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: WebViewWidget(controller: _controller!),
+              ),
+            )
           else
-            _buildOfflinePlayer(),
+            _buildOfflineMessage(),
           if (_isLoading)
             const Center(
               child: CircularProgressIndicator(color: Color(0xFFE50914)),

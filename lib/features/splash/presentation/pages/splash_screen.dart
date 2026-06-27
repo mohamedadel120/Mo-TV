@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mo_tv/core/presentation/pages/main_page.dart';
 import 'package:mo_tv/core/services/service_locator.dart';
 import 'package:mo_tv/features/home/presentation/cubit/home_cubit.dart';
+import 'package:mo_tv/l10n/app_localizations.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -73,9 +74,9 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Mo TV',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context)!.appName,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
