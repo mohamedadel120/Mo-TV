@@ -49,8 +49,11 @@ class MovieService extends BaseService {
   /// "Arabic Movies" or "Animation" without a dedicated endpoint per rail.
   Future<List<MovieModel>> discoverMovies({
     List<int>? genres,
+    List<int>? anyGenres,
     String? originalLanguage,
     String? originCountry,
+    int? primaryReleaseYear,
+    bool kidsMode = false,
     int page = 1,
     String language = 'en-US',
   }) async {
@@ -62,8 +65,15 @@ class MovieService extends BaseService {
         'page': page,
         'language': language,
         if (genres != null && genres.isNotEmpty) 'with_genres': genres.join(','),
+        // '|' = match ANY of these genres (vs ',' = match ALL) — used for
+        // multi-genre preferences where matching every genre at once would
+        // be too restrictive.
+        if (anyGenres != null && anyGenres.isNotEmpty) 'with_genres': anyGenres.join('|'),
         'with_original_language': ?originalLanguage,
         'with_origin_country': ?originCountry,
+        'primary_release_year': ?primaryReleaseYear,
+        if (kidsMode) 'certification_country': 'US',
+        if (kidsMode) 'certification.lte': 'PG',
       },
       fromJson: (json) => List<MovieModel>.from((json['results'] as List).map((x) {
         x['media_type'] = 'movie';
@@ -75,9 +85,11 @@ class MovieService extends BaseService {
   /// Same as [discoverMovies] but for TV/series via `/discover/tv`.
   Future<List<MovieModel>> discoverTv({
     List<int>? genres,
+    List<int>? anyGenres,
     String? originalLanguage,
     String? originCountry,
-    int? withNetworks,
+    int? firstAirDateYear,
+    bool kidsMode = false,
     int page = 1,
     String language = 'en-US',
   }) async {
@@ -89,14 +101,38 @@ class MovieService extends BaseService {
         'page': page,
         'language': language,
         if (genres != null && genres.isNotEmpty) 'with_genres': genres.join(','),
+        if (anyGenres != null && anyGenres.isNotEmpty) 'with_genres': anyGenres.join('|'),
         'with_original_language': ?originalLanguage,
         'with_origin_country': ?originCountry,
-        'with_networks': ?withNetworks,
+        'first_air_date_year': ?firstAirDateYear,
+        if (kidsMode) 'certification_country': 'US',
+        if (kidsMode) 'certification.lte': 'TV-PG',
       },
       fromJson: (json) => List<MovieModel>.from((json['results'] as List).map((x) {
         x['media_type'] = 'tv';
         return MovieModel.fromJson(x);
       })),
+    );
+  }
+
+  /// Returns the YouTube video key for the best available trailer (falling
+  /// back to any other YouTube video TMDB has) so the UI can launch it.
+  Future<String?> getTrailerKey(int id, String mediaType) async {
+    final type = mediaType == 'tv' ? 'tv' : 'movie';
+    return await handleDirectApiRequest<String?>(
+      httpMethod: HttpMethods.get,
+      endPoint: '/$type/$id/videos',
+      queryParameters: {'api_key': ApiConstants.apiKey},
+      fromJson: (json) {
+        final results = (json['results'] as List).cast<Map<String, dynamic>>();
+        final youtubeVideos = results.where((v) => v['site'] == 'YouTube').toList();
+        if (youtubeVideos.isEmpty) return null;
+        final trailer = youtubeVideos.firstWhere(
+          (v) => v['type'] == 'Trailer',
+          orElse: () => youtubeVideos.first,
+        );
+        return trailer['key'] as String?;
+      },
     );
   }
 
@@ -131,6 +167,33 @@ class MovieService extends BaseService {
       fromJson: (json) => List<EpisodeModel>.from(
         (json['episodes'] as List).map((x) => EpisodeModel.fromJson(x)),
       ),
+    );
+  }
+
+  /// TMDB's raw show status string, e.g. "Ended", "Canceled", "Returning Series".
+  Future<String?> getTvStatus(int id) async {
+    return await handleDirectApiRequest<String?>(
+      httpMethod: HttpMethods.get,
+      endPoint: '/tv/$id',
+      queryParameters: {'api_key': ApiConstants.apiKey},
+      fromJson: (json) => json['status'] as String?,
+    );
+  }
+
+  /// Maps genre id -> localized name for the given media type, used to show
+  /// genre chips since [MovieModel] only carries raw genre ids.
+  Future<Map<int, String>> getGenres(String mediaType, {String language = 'en-US'}) async {
+    final type = mediaType == 'tv' ? 'tv' : 'movie';
+    return await handleDirectApiRequest<Map<int, String>>(
+      httpMethod: HttpMethods.get,
+      endPoint: '/genre/$type/list',
+      queryParameters: {'api_key': ApiConstants.apiKey, 'language': language},
+      fromJson: (json) {
+        final genres = json['genres'] as List;
+        return {
+          for (final g in genres) g['id'] as int: g['name'] as String,
+        };
+      },
     );
   }
 
@@ -176,15 +239,18 @@ class MovieService extends BaseService {
     );
   }
 
-  Future<List<MovieModel>> getRecommendations(int id, String mediaType) async {
+  Future<List<MovieModel>> getRecommendations(int id, String mediaType, {int page = 1}) async {
     final type = mediaType == 'tv' ? 'tv' : 'movie';
     return await handleDirectApiRequest<List<MovieModel>>(
       httpMethod: HttpMethods.get,
       endPoint: '/$type/$id/recommendations',
-      queryParameters: {'api_key': ApiConstants.apiKey},
-      fromJson: (json) => List<MovieModel>.from(
-        (json['results'] as List).map((x) => MovieModel.fromJson(x)),
-      ),
+      queryParameters: {'api_key': ApiConstants.apiKey, 'page': page},
+      // Unlike /trending or /search/multi, this endpoint's results don't
+      // carry their own media_type — stamp it from what we queried.
+      fromJson: (json) => List<MovieModel>.from((json['results'] as List).map((x) {
+        x['media_type'] = type;
+        return MovieModel.fromJson(x);
+      })),
     );
   }
 

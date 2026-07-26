@@ -30,6 +30,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueWatching => 'استمر في المشاهدة';
 
   @override
+  String get railForYou => 'مقترح لك';
+
+  @override
   String get railTrendingNow => 'الأكثر رواجاً';
 
   @override
@@ -51,16 +54,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get railAnimationSeries => 'مسلسلات كرتون';
 
   @override
-  String get railDubbedAnimation => 'كرتون مدبلج';
+  String get railArabicAnimation => 'كرتون عربي';
 
   @override
-  String get dubbedBadge => 'مدبلج';
+  String get railNewReleases => 'أحدث الإصدارات';
+
+  @override
+  String railBecauseYouWatched(String title) {
+    return 'لأنك شاهدت $title';
+  }
 
   @override
   String get viewAll => 'عرض الكل';
 
   @override
   String get play => 'تشغيل';
+
+  @override
+  String get watchTrailer => 'شاهد الإعلان';
 
   @override
   String playEpisode(int season, int episode) {
@@ -105,6 +116,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noOverviewAvailable => 'لا تتوفر نظرة عامة.';
+
+  @override
+  String get endedBadge => 'منتهي';
 
   @override
   String get role => 'الدور';
@@ -199,11 +213,105 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appSettings => 'إعدادات التطبيق';
 
   @override
+  String get about => 'حول التطبيق';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get signUp => 'إنشاء حساب';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get signInWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get orDivider => 'أو';
+
+  @override
+  String get dontHaveAccount => 'ليس لديك حساب؟ إنشاء حساب';
+
+  @override
+  String get alreadyHaveAccount => 'لديك حساب بالفعل؟ تسجيل الدخول';
+
+  @override
+  String get signInToSyncTitle => 'سجّل الدخول للمزامنة';
+
+  @override
+  String get signInToSyncHint => 'زامن قائمتك وسجل مشاهدتك وتقدمك عبر أجهزتك.';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get signOutConfirm =>
+      'هل أنت متأكد من تسجيل الخروج؟ بياناتك محفوظة في حسابك.';
+
+  @override
+  String get authErrorGeneric => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get aboutTitle => 'حول التطبيق';
+
+  @override
+  String get aboutBody =>
+      'تطبيق Mo TV هو تطبيق شخصي لاستكشاف الأفلام والمسلسلات. تصفح وابحث وتابع ما تريد مشاهدته - العناوين والصور والوصف مصدرها The Movie Database (TMDB). يتم تشغيل المحتوى من خلال مشغلات مدمجة من جهات خارجية؛ Mo TV لا يستضيف أو يخزن أو يبث أي محتوى فيديو بنفسه.';
+
+  @override
+  String get privacyPolicyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get privacyPolicyBody =>
+      'لا يتطلب Mo TV حسابًا ولا يجمع أو ينقل بيانات شخصية إلى أي خادم نديره. يتم تخزين قائمتك وسجل المشاهدة وسجل البحث والإعدادات على هذا الجهاز فقط. تُرسل طلبات الاستكشاف والبحث إلى The Movie Database (TMDB) لجلب العناوين والصور. تُحمّل شاشات التشغيل مواقع جهات خارجية داخل عرض متصفح مدمج؛ قد تضع هذه المواقع ملفات تعريف ارتباط خاصة بها أو تجمع بيانات وفق سياسات خصوصيتها الخاصة، وهو أمر خارج عن سيطرتنا.';
+
+  @override
+  String get termsTitle => 'شروط الاستخدام';
+
+  @override
+  String get termsBody =>
+      'يُقدَّم تطبيق Mo TV كما هو للاستخدام الشخصي. بيانات الأفلام والمسلسلات مقدَّمة من TMDB وهذا التطبيق غير معتمد أو مصدَّق من TMDB. يتم تقديم التشغيل عبر مشغلات مدمجة من جهات خارجية لا نملكها أو نديرها أو نتحكم بها؛ ولا نتحمل مسؤولية محتواها أو توفرها أو دقتها. استخدام تلك الخدمات الخارجية يخضع لشروطها الخاصة. لا تستخدم هذا التطبيق بأي طريقة تخالف القوانين المعمول بها.';
+
+  @override
   String get contentLanguage => 'لغة المحتوى';
 
   @override
   String get contentLanguageHint =>
       'يعكس تخطيط التطبيق من اليمين إلى اليسار ويطلب العناوين والوصف بالعربية من TMDB عند توفرها.';
+
+  @override
+  String get favoriteGenres => 'الأنواع المفضلة';
+
+  @override
+  String get favoriteGenresHint =>
+      'اختر الأنواع التي تفضلها لتخصيص قسم \"مقترح لك\" في الرئيسية. اتركه فارغًا ليعتمد على سجل مشاهدتك بدلاً من ذلك.';
+
+  @override
+  String get subtitleLanguage => 'الترجمة';
+
+  @override
+  String get subtitleLanguageHint =>
+      'خوادم قليلة فقط تدعم طلب لغة ترجمة افتراضية — البقية تتجاهل هذا الخيار وتستخدم قائمة الترجمة الخاصة بمشغلها.';
+
+  @override
+  String get subtitleAuto => 'تلقائي (حسب لغة التطبيق)';
+
+  @override
+  String get subtitleArabic => 'عربي دائمًا';
+
+  @override
+  String get subtitleOff => 'إيقاف';
+
+  @override
+  String get kidsMode => 'وضع الأطفال';
+
+  @override
+  String get kidsModeHint =>
+      'يقصر تصفح الرئيسية والأقسام على المحتوى المناسب للعائلة (G/PG). البحث النصي لا يتأثر بهذا الخيار.';
 
   @override
   String get productionStudios => 'استوديوهات الإنتاج';
@@ -228,7 +336,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get switchServer => 'تغيير الخادم';
 
   @override
+  String get lockOrientation => 'قفل اتجاه الشاشة';
+
+  @override
+  String get unlockOrientation => 'إلغاء قفل اتجاه الشاشة';
+
+  @override
   String seasonEpisodeLabel(int season, int episode) {
     return 'الموسم $season، الحلقة $episode';
   }
+
+  @override
+  String get onboardingSkip => 'تخطي';
+
+  @override
+  String get onboardingNext => 'التالي';
+
+  @override
+  String get onboardingGetStarted => 'ابدأ الآن';
+
+  @override
+  String get onboardingTitle1 => 'اكتشف الأفلام والمسلسلات';
+
+  @override
+  String get onboardingBody1 =>
+      'تصفح الأكثر رواجاً والأعلى تقييماً، بالإضافة لمحتوى عربي وكرتون مخصص.';
+
+  @override
+  String get onboardingTitle2 => 'شاهد بلغتك';
+
+  @override
+  String get onboardingBody2 =>
+      'بدّل بين الإنجليزية والعربية من الإعدادات - شكل التطبيق ولغة المحتوى يتكيفان تلقائيًا.';
+
+  @override
+  String get onboardingTitle3 => 'تابع كل ما تشاهده';
+
+  @override
+  String get onboardingBody3 =>
+      'أضف العناوين لقائمتي واستمر من حيث توقفت مع استمر في المشاهدة.';
 }

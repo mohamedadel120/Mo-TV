@@ -69,7 +69,11 @@ class _PlatformMoviesScreenState extends State<PlatformMoviesScreen> {
         body: BlocBuilder<PlatformMoviesCubit, BaseState>(
           builder: (context, state) {
             if (state is LoadingState || state is BaseInitial) {
-              return ShimmerPlaceholder.grid(itemCount: 12, aspectRatio: 0.7, spacing: 10);
+              return ShimmerPlaceholder.grid(
+                itemCount: 12,
+                aspectRatio: 0.7,
+                spacing: 10,
+              );
             }
 
             if (state is ErrorState) {
@@ -105,46 +109,54 @@ class _PlatformMoviesScreenState extends State<PlatformMoviesScreen> {
                       padding: const EdgeInsets.all(12),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        childAspectRatio: 0.7,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                      ),
+                            crossAxisCount: 3,
+                            childAspectRatio: 0.7,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                          ),
                       itemCount: movies.length,
                       itemBuilder: (context, index) {
                         final movie = movies[index];
-                        return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => MovieDetailsScreen(movie: movie),
+                        return Semantics(
+                          label: movie.title,
+                          button: true,
+                          image: true,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      MovieDetailsScreen(movie: movie),
+                                ),
+                              );
+                            },
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                color: Colors.grey[900],
+                                child: movie.posterPath.isNotEmpty
+                                    ? CachedNetworkImage(
+                                        imageUrl: ApiConstants.imageUrl(
+                                          movie.posterPath,
+                                        ),
+                                        memCacheWidth: 300,
+                                        fit: BoxFit.cover,
+                                        errorWidget: (context, url, error) =>
+                                            const Icon(Icons.error),
+                                        placeholder: (context, url) =>
+                                            const ShimmerPlaceholder(
+                                              width: double.infinity,
+                                              height: double.infinity,
+                                            ),
+                                      )
+                                    : const Center(
+                                        child: Icon(
+                                          Icons.movie,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
                               ),
-                            );
-                          },
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              color: Colors.grey[900],
-                              child: movie.posterPath.isNotEmpty
-                                  ? CachedNetworkImage(
-                                      imageUrl: ApiConstants.imageUrl(
-                                        movie.posterPath,
-                                      ),
-                                      fit: BoxFit.cover,
-                                      errorWidget: (context, url, error) =>
-                                          const Icon(Icons.error),
-                                      placeholder: (context, url) => const ShimmerPlaceholder(
-                                        width: double.infinity,
-                                        height: double.infinity,
-                                      ),
-                                    )
-                                  : const Center(
-                                      child: Icon(
-                                        Icons.movie,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
                             ),
                           ),
                         );

@@ -14,7 +14,9 @@ abstract class BaseService {
     dynamic data,
   }) async {
     try {
-      debugPrint('API Request: $httpMethod $endPoint | queryParameters: $queryParameters');
+      if (kDebugMode) {
+        debugPrint('API Request: $httpMethod $endPoint | queryParameters: $queryParameters');
+      }
       final Response response;
       switch (httpMethod) {
         case HttpMethods.get:
@@ -32,8 +34,9 @@ abstract class BaseService {
         default:
           throw Exception('HTTP method $httpMethod not supported');
       }
-      debugPrint('API Response: $httpMethod $endPoint | status: ${response.statusCode}');
-      debugPrint('API Response Data: ${response.data}');
+      if (kDebugMode) {
+        debugPrint('API Response: $httpMethod $endPoint | status: ${response.statusCode}');
+      }
       return fromJson(response.data);
     } on DioException catch (e) {
       throw Exception(e.message ?? 'Dio network error');

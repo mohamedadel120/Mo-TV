@@ -35,9 +35,13 @@ class ActorDetailsCubit extends BaseCubit<ActorDetailsData> {
     creditsResult.fold(
       (failure) => emitError('Failed to load actor credits: ${failure.message}'),
       (credits) {
-        final movies = credits.where((c) => c.mediaType == 'movie').toList();
-        final tvShows = credits.where((c) => c.mediaType == 'tv').toList();
-        
+        // Newest work first — release date descending, empty/unknown dates last.
+        int byNewest(MovieModel a, MovieModel b) => b.releaseDate.compareTo(a.releaseDate);
+        final movies = credits.where((c) => c.mediaType == 'movie').toList()
+          ..sort(byNewest);
+        final tvShows = credits.where((c) => c.mediaType == 'tv').toList()
+          ..sort(byNewest);
+
         profileResult.fold(
           (failure) {
             emitSuccess(ActorDetailsData(movies: movies, tvShows: tvShows, profile: null));

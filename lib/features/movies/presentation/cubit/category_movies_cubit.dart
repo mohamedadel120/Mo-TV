@@ -3,6 +3,8 @@ import 'package:mo_tv/core/base/base_cubit.dart';
 import 'package:mo_tv/core/base/base_state.dart';
 import 'package:mo_tv/core/errors/failures/failures.dart';
 import 'package:mo_tv/core/services/app_locale_controller.dart';
+import 'package:mo_tv/core/services/kids_mode_controller.dart';
+import 'package:mo_tv/core/services/service_locator.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/features/movies/data/repositories/movie_repository.dart';
 
@@ -22,20 +24,41 @@ class CategoryFetchers {
     'trendingNow': (repo, page, language) => repo.getTrending(page: page, language: language),
     'popular': (repo, page, language) => repo.getPopular(page: page, language: language),
     'topRated': (repo, page, language) => repo.getTopRated(page: page, language: language),
-    'arabicMovies': (repo, page, language) =>
-        repo.discoverMovies(originalLanguage: 'ar', page: page, language: language),
-    'arabicSeries': (repo, page, language) =>
-        repo.discoverTv(originalLanguage: 'ar', page: page, language: language),
-    'animationMovies': (repo, page, language) =>
-        repo.discoverMovies(genres: const [16], page: page, language: language),
-    'animationSeries': (repo, page, language) =>
-        repo.discoverTv(genres: const [16], page: page, language: language),
-    // Spacetoon (TMDB network 5083) is the major pan-Arab dubbing network for
-    // cartoons/anime — used as the practical proxy for "dubbed into Arabic"
-    // since TMDB doesn't expose dub-audio-track filters via discover.
-    'dubbedAnimation': (repo, page, language) =>
-        repo.discoverTv(genres: const [16], withNetworks: 5083, page: page, language: language),
+    'arabicMovies': (repo, page, language) => repo.discoverMovies(
+        originalLanguage: 'ar', kidsMode: _kidsMode, page: page, language: language),
+    'arabicSeries': (repo, page, language) => repo.discoverTv(
+        originalLanguage: 'ar', kidsMode: _kidsMode, page: page, language: language),
+    // Excludes anime (Japanese-language animation) — it dominates TMDB's
+    // Animation genre otherwise.
+    'animationMovies': (repo, page, language) async {
+      final result = await repo.discoverMovies(
+          genres: const [16], kidsMode: _kidsMode, page: page, language: language);
+      return result.map((movies) => movies.where((m) => m.originalLanguage != 'ja').toList());
+    },
+    'animationSeries': (repo, page, language) async {
+      final result = await repo.discoverTv(
+          genres: const [16], kidsMode: _kidsMode, page: page, language: language);
+      return result.map((movies) => movies.where((m) => m.originalLanguage != 'ja').toList());
+    },
+    // Animation genuinely produced in Arabic (not foreign cartoons dubbed
+    // into Arabic — TMDB has no usable data for actual dubbing, e.g. its
+    // "Spacetoon" network entry has only 1 unrelated title).
+    'arabicAnimation': (repo, page, language) => mergeMovieAndTv(
+          repo.discoverMovies(
+              genres: const [16], originalLanguage: 'ar', kidsMode: _kidsMode, page: page, language: language),
+          repo.discoverTv(
+              genres: const [16], originalLanguage: 'ar', kidsMode: _kidsMode, page: page, language: language),
+        ),
+    'newReleases': (repo, page, language) {
+      final year = DateTime.now().year;
+      return mergeMovieAndTv(
+        repo.discoverMovies(primaryReleaseYear: year, kidsMode: _kidsMode, page: page, language: language),
+        repo.discoverTv(firstAirDateYear: year, kidsMode: _kidsMode, page: page, language: language),
+      );
+    },
   };
+
+  static bool get _kidsMode => sl<KidsModeController>().value;
 
   static CategoryPageFetcher fetcherFor(String id) {
     return _fetchers[id] ?? (repo, page, language) => repo.getTrending(page: page, language: language);
@@ -44,6 +67,24 @@ class CategoryFetchers {
   static void register(String id, CategoryPageFetcher fetcher) {
     _fetchers[id] = fetcher;
   }
+}
+
+/// Combines a movie-discover call and a tv-discover call into a single
+/// result list, tolerating either side failing on its own.
+Future<Either<GFailure, List<MovieModel>>> mergeMovieAndTv(
+  Future<Either<GFailure, List<MovieModel>>> moviesFuture,
+  Future<Either<GFailure, List<MovieModel>>> tvFuture,
+) async {
+  final results = await Future.wait([moviesFuture, tvFuture]);
+  final moviesEither = results[0];
+  final tvEither = results[1];
+  return moviesEither.fold(
+    (_) => tvEither,
+    (movies) => tvEither.fold(
+      (_) => Right(movies),
+      (tv) => Right([...movies, ...tv]),
+    ),
+  );
 }
 
 class CategoryMoviesStateData {

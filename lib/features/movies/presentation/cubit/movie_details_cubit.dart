@@ -1,5 +1,6 @@
 import 'package:mo_tv/core/base/base_cubit.dart';
 import 'package:mo_tv/core/base/base_state.dart';
+import 'package:mo_tv/core/services/app_locale_controller.dart';
 import 'package:mo_tv/features/movies/data/models/cast_model.dart';
 import 'package:mo_tv/features/movies/data/models/tv_show_details_model.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
@@ -11,6 +12,9 @@ class MovieDetailsStateData {
   final List<EpisodeModel> episodes;
   final List<MovieModel> recommendations;
   final int selectedSeasonNumber;
+  final String? tvStatus;
+  final Map<int, String> genreNames;
+  final String? trailerKey;
   final bool isLoadingCast;
   final bool isLoadingSeasons;
   final bool isLoadingEpisodes;
@@ -22,6 +26,9 @@ class MovieDetailsStateData {
     this.episodes = const [],
     this.recommendations = const [],
     this.selectedSeasonNumber = 1,
+    this.tvStatus,
+    this.genreNames = const {},
+    this.trailerKey,
     this.isLoadingCast = false,
     this.isLoadingSeasons = false,
     this.isLoadingEpisodes = false,
@@ -34,6 +41,9 @@ class MovieDetailsStateData {
     List<EpisodeModel>? episodes,
     List<MovieModel>? recommendations,
     int? selectedSeasonNumber,
+    String? tvStatus,
+    Map<int, String>? genreNames,
+    String? trailerKey,
     bool? isLoadingCast,
     bool? isLoadingSeasons,
     bool? isLoadingEpisodes,
@@ -45,6 +55,9 @@ class MovieDetailsStateData {
       episodes: episodes ?? this.episodes,
       recommendations: recommendations ?? this.recommendations,
       selectedSeasonNumber: selectedSeasonNumber ?? this.selectedSeasonNumber,
+      tvStatus: tvStatus ?? this.tvStatus,
+      genreNames: genreNames ?? this.genreNames,
+      trailerKey: trailerKey ?? this.trailerKey,
       isLoadingCast: isLoadingCast ?? this.isLoadingCast,
       isLoadingSeasons: isLoadingSeasons ?? this.isLoadingSeasons,
       isLoadingEpisodes: isLoadingEpisodes ?? this.isLoadingEpisodes,
@@ -56,8 +69,9 @@ class MovieDetailsStateData {
 
 class MovieDetailsCubit extends BaseCubit<MovieDetailsStateData> {
   final BaseMovieRepository movieRepository;
+  final AppLocaleController localeController;
 
-  MovieDetailsCubit(this.movieRepository);
+  MovieDetailsCubit(this.movieRepository, this.localeController);
 
   Future<void> loadDetails(int id, String mediaType) async {
     final initialData = MovieDetailsStateData(
@@ -69,6 +83,7 @@ class MovieDetailsCubit extends BaseCubit<MovieDetailsStateData> {
 
     try {
       var currentData = initialData;
+      final language = localeController.tmdbLanguageCode;
 
       final castRes = await movieRepository.getCast(id, mediaType);
       castRes.fold(
@@ -76,6 +91,20 @@ class MovieDetailsCubit extends BaseCubit<MovieDetailsStateData> {
         (cast) =>
             currentData = currentData.copyWith(cast: cast, isLoadingCast: false),
       );
+      emitSuccess(currentData);
+
+      final genresRes = await movieRepository.getGenres(mediaType, language: language);
+      genresRes.fold((_) {}, (genres) {
+        currentData = currentData.copyWith(genreNames: genres);
+      });
+      emitSuccess(currentData);
+
+      final trailerRes = await movieRepository.getTrailerKey(id, mediaType);
+      trailerRes.fold((_) {}, (key) {
+        if (key != null) {
+          currentData = currentData.copyWith(trailerKey: key);
+        }
+      });
       emitSuccess(currentData);
 
       final recsRes = await movieRepository.getRecommendations(id, mediaType);
@@ -106,6 +135,12 @@ class MovieDetailsCubit extends BaseCubit<MovieDetailsStateData> {
       emitSuccess(currentData);
 
       if (mediaType == 'tv') {
+        final statusRes = await movieRepository.getTvStatus(id);
+        statusRes.fold((_) {}, (status) {
+          currentData = currentData.copyWith(tvStatus: status);
+        });
+        emitSuccess(currentData);
+
         final seasonsRes = await movieRepository.getTvSeasons(id);
         await seasonsRes.fold(
           (f) async {
@@ -119,8 +154,13 @@ class MovieDetailsCubit extends BaseCubit<MovieDetailsStateData> {
               validSeasons.addAll(seasons);
             }
 
-            final initialSeason =
-                validSeasons.isNotEmpty ? validSeasons.first.seasonNumber : 1;
+            // Default to the latest season — the dropdown still lets the
+            // user switch back to earlier ones.
+            final initialSeason = validSeasons.isNotEmpty
+                ? validSeasons
+                    .map((s) => s.seasonNumber)
+                    .reduce((a, b) => a > b ? a : b)
+                : 1;
             currentData = currentData.copyWith(
               seasons: validSeasons,
               selectedSeasonNumber: initialSeason,

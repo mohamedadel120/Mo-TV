@@ -10,6 +10,7 @@
 
   "retry": "Retry",
   "continueWatching": "Continue Watching",
+  "railForYou": "For You",
   "railTrendingNow": "Trending Now",
   "railPopular": "Popular",
   "railTopRated": "Top Rated",
@@ -17,10 +18,17 @@
   "railArabicSeries": "Arabic Series",
   "railAnimationMovies": "Animation Movies",
   "railAnimationSeries": "Animation Series",
-  "railDubbedAnimation": "Dubbed Animation",
-  "dubbedBadge": "Dubbed",
+  "railArabicAnimation": "Arabic Animation",
+  "railNewReleases": "New Releases",
+  "railBecauseYouWatched": "Because You Watched {title}",
+  "@railBecauseYouWatched": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
   "viewAll": "View All",
   "play": "Play",
+  "watchTrailer": "Watch Trailer",
   "playEpisode": "Play S{season}:E{episode}",
   "@playEpisode": {
     "placeholders": {
@@ -42,6 +50,7 @@
   "linkCopied": "Link copied to clipboard!",
   "noEpisodesForSeason": "No episodes found for this season.",
   "noOverviewAvailable": "No overview available.",
+  "endedBadge": "Ended",
 
   "role": "Role",
   "born": "Born",
@@ -77,9 +86,40 @@
   "myProfile": "My Profile",
   "userProfile": "User Profile",
   "appSettings": "App Settings",
+  "about": "About",
+
+  "signIn": "Sign In",
+  "signUp": "Sign Up",
+  "email": "Email",
+  "password": "Password",
+  "signInWithGoogle": "Continue with Google",
+  "orDivider": "OR",
+  "dontHaveAccount": "Don't have an account? Sign Up",
+  "alreadyHaveAccount": "Already have an account? Sign In",
+  "signInToSyncTitle": "Sign in to sync",
+  "signInToSyncHint": "Sync your watchlist, history, and progress across devices.",
+  "signOut": "Sign Out",
+  "signOutConfirm": "Are you sure you want to sign out? Your data stays saved on your account.",
+  "authErrorGeneric": "Something went wrong. Please try again.",
+
+  "aboutTitle": "About",
+  "aboutBody": "Mo TV is a personal movie and TV discovery app. Browse, search, and keep track of what you want to watch — titles, posters, and descriptions are sourced from The Movie Database (TMDB). Playback is provided through third-party embedded players; Mo TV does not host, store, or stream any video content itself.",
+  "privacyPolicyTitle": "Privacy Policy",
+  "privacyPolicyBody": "Mo TV does not require an account and does not collect or transmit personal data to any server we operate. Your watchlist, watch history, search history, and settings are stored only on this device. Discovery and search requests are sent to The Movie Database (TMDB) to retrieve titles and artwork. Playback screens load third-party websites in an embedded browser view; those sites may set their own cookies or collect data according to their own privacy policies, which are outside our control.",
+  "termsTitle": "Terms of Use",
+  "termsBody": "Mo TV is provided as-is for personal use. Movie and TV metadata is provided by TMDB and this app is not endorsed or certified by TMDB. Playback is delivered via third-party embedded players that we do not own, operate, or control; we are not responsible for their content, availability, or accuracy. Use of those third-party services is subject to their own terms. Do not use this app in any way that violates applicable law.",
 
   "contentLanguage": "CONTENT LANGUAGE",
   "contentLanguageHint": "Mirrors the app layout to right-to-left and requests Arabic titles/descriptions from TMDB where available.",
+  "favoriteGenres": "FAVORITE GENRES",
+  "favoriteGenresHint": "Pick genres you like to personalize the \"For You\" row on Home. Leave empty to base it on your watch history instead.",
+  "subtitleLanguage": "SUBTITLES",
+  "subtitleLanguageHint": "Only a couple of streaming servers support requesting a default subtitle track — others ignore this and use their own player's subtitle menu.",
+  "subtitleAuto": "Automatic (match app language)",
+  "subtitleArabic": "Always Arabic",
+  "subtitleOff": "Off",
+  "kidsMode": "KIDS MODE",
+  "kidsModeHint": "Restricts Home and category browsing to family-friendly (G/PG) titles. Text search isn't filtered.",
 
   "productionStudios": "Production Studios",
   "noMoviesForPlatform": "No movies found for this platform.",
@@ -89,11 +129,23 @@
   "goBack": "Go Back",
   "selectStreamingServer": "Select Streaming Server",
   "switchServer": "Switch Server",
+  "lockOrientation": "Lock Orientation",
+  "unlockOrientation": "Unlock Orientation",
   "seasonEpisodeLabel": "Season {season}, Episode {episode}",
   "@seasonEpisodeLabel": {
     "placeholders": {
       "season": {"type": "int"},
       "episode": {"type": "int"}
     }
-  }
+  },
+
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get Started",
+  "onboardingTitle1": "Discover Movies & Shows",
+  "onboardingBody1": "Browse trending, popular, and top-rated titles, plus dedicated Arabic and animated content.",
+  "onboardingTitle2": "Watch in Your Language",
+  "onboardingBody2": "Switch between English and Arabic from Settings — the layout and content language adapt automatically.",
+  "onboardingTitle3": "Track What You Watch",
+  "onboardingBody3": "Add titles to My List and pick up right where you left off with Continue Watching."
 }

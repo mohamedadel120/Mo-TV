@@ -8,7 +8,6 @@ import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/features/movies/presentation/cubit/category_movies_cubit.dart';
 import 'package:mo_tv/core/presentation/widgets/shimmer_loading.dart';
 import 'package:mo_tv/features/movies/presentation/pages/movie_details_screen.dart';
-import 'package:mo_tv/l10n/app_localizations.dart';
 
 class CategoryMoviesScreen extends StatefulWidget {
   final String categoryId;
@@ -54,7 +53,6 @@ class _CategoryMoviesScreenState extends State<CategoryMoviesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final showDubbedBadge = widget.categoryId == 'dubbedAnimation';
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
@@ -101,63 +99,49 @@ class _CategoryMoviesScreenState extends State<CategoryMoviesScreen> {
                     padding: const EdgeInsets.all(12),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      childAspectRatio: 0.7,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                    ),
+                          crossAxisCount: 3,
+                          childAspectRatio: 0.7,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                        ),
                     itemCount: displayMovies.length,
                     itemBuilder: (context, index) {
                       final movie = displayMovies[index];
-                      return GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => MovieDetailsScreen(movie: movie),
-                            ),
-                          );
-                        },
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Stack(
-                            children: [
-                              Container(
-                                color: Colors.grey[900],
-                                child: movie.posterPath.isNotEmpty
-                                    ? CachedNetworkImage(
-                                        imageUrl:
-                                            ApiConstants.imageUrl(movie.posterPath),
-                                        fit: BoxFit.cover,
-                                        errorWidget: (context, url, error) =>
-                                            const Icon(Icons.error),
-                                      )
-                                    : const Center(
-                                        child: Icon(Icons.movie,
-                                            color: Colors.grey),
-                                      ),
+                      return Semantics(
+                        label: movie.title,
+                        button: true,
+                        image: true,
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    MovieDetailsScreen(movie: movie),
                               ),
-                              if (showDubbedBadge)
-                                Positioned(
-                                  top: 6,
-                                  left: 6,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFE50914),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      AppLocalizations.of(context)!.dubbedBadge,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
+                            );
+                          },
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Container(
+                              color: Colors.grey[900],
+                              child: movie.posterPath.isNotEmpty
+                                  ? CachedNetworkImage(
+                                      imageUrl: ApiConstants.imageUrl(
+                                        movie.posterPath,
+                                      ),
+                                      memCacheWidth: 300,
+                                      fit: BoxFit.cover,
+                                      errorWidget: (context, url, error) =>
+                                          const Icon(Icons.error),
+                                    )
+                                  : const Center(
+                                      child: Icon(
+                                        Icons.movie,
+                                        color: Colors.grey,
                                       ),
                                     ),
-                                  ),
-                                ),
-                            ],
+                            ),
                           ),
                         ),
                       );
@@ -168,7 +152,11 @@ class _CategoryMoviesScreenState extends State<CategoryMoviesScreen> {
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12.0),
                     child: Center(
-                      child: ShimmerBlock(width: 40, height: 40, borderRadius: 20),
+                      child: ShimmerBlock(
+                        width: 40,
+                        height: 40,
+                        borderRadius: 20,
+                      ),
                     ),
                   ),
               ],

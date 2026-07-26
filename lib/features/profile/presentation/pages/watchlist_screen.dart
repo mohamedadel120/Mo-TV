@@ -85,44 +85,56 @@ class WatchlistScreen extends StatelessWidget {
                 itemCount: watchlist.length,
                 itemBuilder: (context, index) {
                   final movie = watchlist[index];
-                  return GestureDetector(
-                    onTap: () {
-                      final cubit = context.read<WatchlistCubit>();
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => MovieDetailsScreen(movie: movie),
-                        ),
-                      ).then((_) {
-                        cubit.loadWatchlist();
-                      });
-                    },
-                    child: Hero(
-                      tag: 'watchlist_hero_${movie.id}',
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: movie.posterPath.isNotEmpty
-                            ? CachedNetworkImage(
-                                imageUrl: ApiConstants.imageUrl(movie.posterPath),
-                                fit: BoxFit.cover,
-                                errorWidget: (context, url, error) => Container(
-                                  color: Colors.grey[900],
-                                  child: const Icon(Icons.error, color: Colors.white24),
-                                ),
-                              )
-                            : Container(
-                                color: Colors.grey[900],
-                                alignment: Alignment.center,
-                                padding: const EdgeInsets.all(8),
-                                child: Text(
-                                  movie.title,
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12,
+                  return Semantics(
+                    label: movie.title,
+                    button: true,
+                    image: true,
+                    child: GestureDetector(
+                      onTap: () {
+                        final cubit = context.read<WatchlistCubit>();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => MovieDetailsScreen(movie: movie),
+                          ),
+                        ).then((_) {
+                          cubit.loadWatchlist();
+                        });
+                      },
+                      child: Hero(
+                        tag: 'watchlist_hero_${movie.id}',
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: movie.posterPath.isNotEmpty
+                              ? CachedNetworkImage(
+                                  imageUrl: ApiConstants.imageUrl(
+                                    movie.posterPath,
                                   ),
-                                  textAlign: TextAlign.center,
+                                  memCacheWidth: 300,
+                                  fit: BoxFit.cover,
+                                  errorWidget: (context, url, error) =>
+                                      Container(
+                                        color: Colors.grey[900],
+                                        child: const Icon(
+                                          Icons.error,
+                                          color: Colors.white24,
+                                        ),
+                                      ),
+                                )
+                              : Container(
+                                  color: Colors.grey[900],
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.all(8),
+                                  child: Text(
+                                    movie.title,
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
-                              ),
+                        ),
                       ),
                     ),
                   );

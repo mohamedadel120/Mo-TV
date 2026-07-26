@@ -7,6 +7,11 @@ class LocalStorageService {
   static const String _watchHistoryKey = 'my_list_watch_history';
   static const String _searchHistoryKey = 'my_list_search_history';
   static const String _appLanguageKey = 'app_language';
+  static const String _homeDataCacheKey = 'home_data_cache';
+  static const String _onboardingSeenKey = 'onboarding_seen';
+  static const String _favoriteGenresKey = 'favorite_genres';
+  static const String _subtitleLanguageKey = 'subtitle_language_pref';
+  static const String _kidsModeKey = 'kids_mode';
 
   final SharedPreferences _prefs;
 
@@ -151,5 +156,58 @@ class LocalStorageService {
 
   Future<void> setAppLanguage(String code) async {
     await _prefs.setString(_appLanguageKey, code);
+  }
+
+  // --- Home data cache (stale-while-revalidate) ---
+
+  String? getCachedHomeDataJson() {
+    return _prefs.getString(_homeDataCacheKey);
+  }
+
+  Future<void> setCachedHomeDataJson(String json) async {
+    await _prefs.setString(_homeDataCacheKey, json);
+  }
+
+  // --- Onboarding ---
+
+  bool hasSeenOnboarding() {
+    return _prefs.getBool(_onboardingSeenKey) ?? false;
+  }
+
+  Future<void> setOnboardingSeen() async {
+    await _prefs.setBool(_onboardingSeenKey, true);
+  }
+
+  // --- Favorite Genres (drives "For You") ---
+
+  List<int> getFavoriteGenres() {
+    final stored = _prefs.getStringList(_favoriteGenresKey) ?? [];
+    return stored.map(int.parse).toList();
+  }
+
+  Future<void> setFavoriteGenres(List<int> genreIds) async {
+    await _prefs.setStringList(_favoriteGenresKey, genreIds.map((id) => id.toString()).toList());
+  }
+
+  // --- Subtitle Language (video player) ---
+
+  /// 'auto' (default) matches the app's content language, 'off' requests no
+  /// subtitles, or an explicit ISO639 code (e.g. 'ar') to always force it.
+  String getSubtitleLanguagePref() {
+    return _prefs.getString(_subtitleLanguageKey) ?? 'auto';
+  }
+
+  Future<void> setSubtitleLanguagePref(String pref) async {
+    await _prefs.setString(_subtitleLanguageKey, pref);
+  }
+
+  // --- Kids Mode ---
+
+  bool getKidsMode() {
+    return _prefs.getBool(_kidsModeKey) ?? false;
+  }
+
+  Future<void> setKidsMode(bool enabled) async {
+    await _prefs.setBool(_kidsModeKey, enabled);
   }
 }

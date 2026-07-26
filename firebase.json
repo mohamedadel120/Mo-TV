@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"mo-tv-app","appId":"1:653545076927:android:1f52b05b7c38b2d7beae0a","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"mo-tv-app","configurations":{"android":"1:653545076927:android:1f52b05b7c38b2d7beae0a","ios":"1:653545076927:ios:dda43649916a1644beae0a"}}}}}}

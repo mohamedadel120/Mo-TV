@@ -60,14 +60,20 @@ class _SearchScreenState extends State<SearchScreen> {
               backgroundColor: Colors.black,
               title: Text(
                 l10n.searchTitle,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               elevation: 0,
             ),
             body: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 8.0,
+                  ),
                   child: TextField(
                     controller: _searchController,
                     onChanged: (query) => _onSearchChanged(query, context),
@@ -99,7 +105,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 Expanded(
                   child: BlocBuilder<SearchCubit, BaseState>(
                     builder: (context, state) {
-                      if (state is BaseInitial || _searchController.text.trim().isEmpty) {
+                      if (state is BaseInitial ||
+                          _searchController.text.trim().isEmpty) {
                         return _buildRecentSearchesSection(context);
                       }
                       if (state is LoadingState) {
@@ -110,47 +117,65 @@ class _SearchScreenState extends State<SearchScreen> {
                           return Center(
                             child: Text(
                               l10n.noResultsFound,
-                              style: const TextStyle(color: Colors.grey, fontSize: 16),
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 16,
+                              ),
                             ),
                           );
                         }
                         return GridView.builder(
                           padding: const EdgeInsets.all(16.0),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            childAspectRatio: 2 / 3,
-                            mainAxisSpacing: 10,
-                            crossAxisSpacing: 10,
-                          ),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                childAspectRatio: 2 / 3,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                              ),
                           itemCount: results.length,
                           itemBuilder: (context, index) {
                             final movie = results[index];
-                            return GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => MovieDetailsScreen(movie: movie),
-                                  ),
-                                );
-                              },
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: Container(
-                                  color: Colors.grey[900],
-                                  child: movie.posterPath.isNotEmpty
-                                      ? CachedNetworkImage(
-                                          imageUrl: ApiConstants.imageUrl(movie.posterPath),
-                                          fit: BoxFit.cover,
-                                          errorWidget: (context, url, error) => const Icon(Icons.error),
-                                        )
-                                      : Center(
-                                          child: Text(
-                                            movie.title,
-                                            style: const TextStyle(color: Colors.white70, fontSize: 12),
-                                            textAlign: TextAlign.center,
+                            return Semantics(
+                              label: movie.title,
+                              button: true,
+                              image: true,
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          MovieDetailsScreen(movie: movie),
+                                    ),
+                                  );
+                                },
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: Container(
+                                    color: Colors.grey[900],
+                                    child: movie.posterPath.isNotEmpty
+                                        ? CachedNetworkImage(
+                                            imageUrl: ApiConstants.imageUrl(
+                                              movie.posterPath,
+                                            ),
+                                            memCacheWidth: 300,
+                                            fit: BoxFit.cover,
+                                            errorWidget:
+                                                (context, url, error) =>
+                                                    const Icon(Icons.error),
+                                          )
+                                        : Center(
+                                            child: Text(
+                                              movie.title,
+                                              style: const TextStyle(
+                                                color: Colors.white70,
+                                                fontSize: 12,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
                                           ),
-                                        ),
+                                  ),
                                 ),
                               ),
                             );
@@ -160,7 +185,10 @@ class _SearchScreenState extends State<SearchScreen> {
                         return Center(
                           child: Text(
                             state.message,
-                            style: const TextStyle(color: Colors.red, fontSize: 16),
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 16,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         );
@@ -170,11 +198,18 @@ class _SearchScreenState extends State<SearchScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.movie_creation_outlined, size: 80, color: Colors.grey),
+                            const Icon(
+                              Icons.movie_creation_outlined,
+                              size: 80,
+                              color: Colors.grey,
+                            ),
                             const SizedBox(height: 16),
                             Text(
                               l10n.findNextFavorite,
-                              style: const TextStyle(color: Colors.grey, fontSize: 16),
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 16,
+                              ),
                             ),
                           ],
                         ),
@@ -221,7 +256,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     type,
                     style: TextStyle(
                       color: isSelected ? Colors.white : Colors.grey,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       fontSize: 13,
                     ),
                   ),
@@ -235,7 +272,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                     side: BorderSide(
-                      color: isSelected ? const Color(0xFFE50914) : Colors.white10,
+                      color: isSelected
+                          ? const Color(0xFFE50914)
+                          : Colors.white10,
                       width: 1.0,
                     ),
                   ),
@@ -263,7 +302,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     genre['name'] as String,
                     style: TextStyle(
                       color: isSelected ? Colors.white : Colors.grey,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       fontSize: 13,
                     ),
                   ),
@@ -277,7 +318,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                     side: BorderSide(
-                      color: isSelected ? const Color(0xFFE50914) : Colors.white10,
+                      color: isSelected
+                          ? const Color(0xFFE50914)
+                          : Colors.white10,
                       width: 1.0,
                     ),
                   ),
@@ -322,7 +365,9 @@ class _SearchScreenState extends State<SearchScreen> {
               // Year Filter
               _buildFilterSelector(
                 context: context,
-                label: cubit.selectedYear == 'All' ? 'Year' : 'Year: ${cubit.selectedYear}',
+                label: cubit.selectedYear == 'All'
+                    ? 'Year'
+                    : 'Year: ${cubit.selectedYear}',
                 icon: Icons.calendar_today,
                 isActive: cubit.selectedYear != 'All',
                 onTap: () {
@@ -353,7 +398,9 @@ class _SearchScreenState extends State<SearchScreen> {
               // Rating Filter
               _buildFilterSelector(
                 context: context,
-                label: cubit.minRating == 0.0 ? 'Rating' : 'Rating: ${cubit.minRating}+',
+                label: cubit.minRating == 0.0
+                    ? 'Rating'
+                    : 'Rating: ${cubit.minRating}+',
                 icon: Icons.star,
                 isActive: cubit.minRating != 0.0,
                 onTap: () {
@@ -380,7 +427,9 @@ class _SearchScreenState extends State<SearchScreen> {
               // Language Filter
               _buildFilterSelector(
                 context: context,
-                label: cubit.selectedLanguage == 'All' ? 'Language' : 'Language: ${cubit.selectedLanguage.toUpperCase()}',
+                label: cubit.selectedLanguage == 'All'
+                    ? 'Language'
+                    : 'Language: ${cubit.selectedLanguage.toUpperCase()}',
                 icon: Icons.language,
                 isActive: cubit.selectedLanguage != 'All',
                 onTap: () {
@@ -490,8 +539,12 @@ class _SearchScreenState extends State<SearchScreen> {
                       title: Text(
                         option['name']!,
                         style: TextStyle(
-                          color: isSelected ? const Color(0xFFE50914) : Colors.white,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected
+                              ? const Color(0xFFE50914)
+                              : Colors.white,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                       ),
                       trailing: isSelected
@@ -554,7 +607,10 @@ class _SearchScreenState extends State<SearchScreen> {
                 },
                 child: Text(
                   l10n.clearAll,
-                  style: const TextStyle(color: Color(0xFFE50914), fontSize: 14),
+                  style: const TextStyle(
+                    color: Color(0xFFE50914),
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ],

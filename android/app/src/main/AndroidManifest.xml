@@ -21,6 +21,18 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Works around a Flutter engine bug where Impeller renders a
+                 black frame (audio plays fine) for hardware-decoded video
+                 inside a WebView, confirmed on Android 15 (API 35) emulator
+                 images. See flutter/flutter#164735 and #177319. Flutter has
+                 announced this opt-out itself is deprecated and will be
+                 removed in a future release — if that happens before the
+                 underlying bug is fixed, this stops working and the WebView
+                 video path needs revisiting. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.EnableImpeller"
+              android:value="false"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

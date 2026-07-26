@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "653545076927",
+    "project_id": "mo-tv-app",
+    "storage_bucket": "mo-tv-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:653545076927:android:1f52b05b7c38b2d7beae0a",
+        "android_client_info": {
+          "package_name": "com.mohamed.mo_tv"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "653545076927-94cjuaeouhjnnbl4ga7vnnnu29ereqq1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mohamed.mo_tv",
+            "certificate_hash": "b8d34abe8d788099317ada4d44bd37faa25f116f"
+          }
+        },
+        {
+          "client_id": "653545076927-skv8spre5l0ata0tks03fcddupclmug4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByOdjt8_dhKzlm7UDw5kDtcEtc3kPIkEo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "653545076927-skv8spre5l0ata0tks03fcddupclmug4.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "653545076927-rsdqgscfrr7385s8nt9fflpe1s9njj4o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.moTv"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

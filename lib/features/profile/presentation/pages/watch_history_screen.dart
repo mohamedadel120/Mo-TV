@@ -35,28 +35,40 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.grey[950],
-        title: Text(l10n.clearHistory, style: const TextStyle(color: Colors.white)),
-        content: Text(l10n.clearHistoryConfirm, style: const TextStyle(color: Colors.white70)),
+        title: Text(
+          l10n.clearHistory,
+          style: const TextStyle(color: Colors.white),
+        ),
+
+        content: Text(
+          l10n.clearHistoryConfirm,
+          style: const TextStyle(color: Colors.white70),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
+            child: Text(
+              l10n.cancel,
+              style: const TextStyle(color: Colors.grey),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.clear, style: const TextStyle(color: Color(0xFFE50914))),
+            child: Text(
+              l10n.clear,
+              style: const TextStyle(color: Color(0xFFE50914)),
+            ),
           ),
         ],
       ),
     );
-
     if (confirm == true) {
       await sl<LocalStorageService>().clearWatchHistory();
       _loadHistory();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.watchHistoryCleared)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.watchHistoryCleared)));
       }
     }
   }
@@ -95,11 +107,7 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.history,
-                    color: Colors.grey[700],
-                    size: 80,
-                  ),
+                  Icon(Icons.history, color: Colors.grey[700], size: 80),
                   const SizedBox(height: 16),
                   Text(
                     l10n.noWatchHistory,
@@ -112,10 +120,7 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
                   const SizedBox(height: 8),
                   Text(
                     l10n.watchHistoryEmptyHint,
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
-                    ),
+                    style: const TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                 ],
               ),
@@ -125,6 +130,19 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
               itemCount: _history.length,
               itemBuilder: (context, index) {
                 final movie = _history[index];
+                final lastEp = movie.mediaType == 'tv'
+                    ? sl<LocalStorageService>().getLastTvWatchedEpisode(
+                        movie.id,
+                      )
+                    : {'season': 1, 'episode': 1};
+                final progress = movie.mediaType == 'tv'
+                    ? sl<LocalStorageService>().getEpisodeProgress(
+                        movie.id,
+                        lastEp['season']!,
+                        lastEp['episode']!,
+                      )
+                    : sl<LocalStorageService>().getMovieProgress(movie.id);
+                final displayProgress = progress > 0.0 ? progress : 0.05;
                 return Dismissible(
                   key: Key('history_${movie.id}'),
                   direction: DismissDirection.endToStart,
@@ -135,10 +153,16 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
                       color: const Color(0xFFE50914),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.delete, color: Colors.white, size: 28),
+                    child: const Icon(
+                      Icons.delete,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                   ),
                   onDismissed: (direction) async {
-                    await sl<LocalStorageService>().removeFromWatchHistory(movie.id);
+                    await sl<LocalStorageService>().removeFromWatchHistory(
+                      movie.id,
+                    );
                     _loadHistory();
                   },
                   child: Container(
@@ -153,16 +177,22 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
                         borderRadius: BorderRadius.circular(4),
                         child: movie.posterPath.isNotEmpty
                             ? CachedNetworkImage(
-                                imageUrl: ApiConstants.imageUrl(movie.posterPath),
+                                imageUrl: ApiConstants.imageUrl(
+                                  movie.posterPath,
+                                ),
                                 width: 50,
                                 height: 75,
+                                memCacheWidth: 100,
                                 fit: BoxFit.cover,
                               )
                             : Container(
                                 width: 50,
                                 height: 75,
                                 color: Colors.grey[800],
-                                child: const Icon(Icons.movie, color: Colors.white54),
+                                child: const Icon(
+                                  Icons.movie,
+                                  color: Colors.white54,
+                                ),
                               ),
                       ),
                       title: Text(
@@ -180,26 +210,33 @@ class _WatchHistoryScreenState extends State<WatchHistoryScreen> {
                           Text(
                             movie.mediaType.toUpperCase(),
                             style: TextStyle(
-                              color: movie.mediaType == 'tv' ? Colors.cyan : Colors.amber,
+                              color: movie.mediaType == 'tv'
+                                  ? Colors.cyan
+                                  : Colors.amber,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const LinearProgressIndicator(
-                            value: 0.6,
-                            color: Color(0xFFE50914),
+                          LinearProgressIndicator(
+                            value: displayProgress.clamp(0.0, 1.0),
+                            color: const Color(0xFFE50914),
                             backgroundColor: Colors.white10,
                             minHeight: 3,
                           ),
                         ],
                       ),
-                      trailing: const Icon(Icons.play_circle_outline, color: Colors.white70, size: 28),
+                      trailing: const Icon(
+                        Icons.play_circle_outline,
+                        color: Colors.white70,
+                        size: 28,
+                      ),
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => MovieDetailsScreen(movie: movie),
+                            builder: (context) =>
+                                MovieDetailsScreen(movie: movie),
                           ),
                         ).then((_) => _loadHistory());
                       },

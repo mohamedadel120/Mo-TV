@@ -2,14 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mo_tv/core/services/service_locator.dart';
 import 'package:mo_tv/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUp(() {
+  setUp(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({});
     if (!sl.isRegistered<MoTvApp>()) {
-      try {
-        setupServiceLocator();
-      } catch (_) {}
+      await setupServiceLocator();
     }
   });
 

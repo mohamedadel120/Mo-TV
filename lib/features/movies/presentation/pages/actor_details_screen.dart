@@ -54,7 +54,10 @@ class ActorDetailsScreen extends StatelessWidget {
                     return [
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0,
+                            vertical: 8.0,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -69,24 +72,41 @@ class ActorDetailsScreen extends StatelessWidget {
                                       height: 140,
                                       child: profilePath.isNotEmpty
                                           ? CachedNetworkImage(
-                                              imageUrl: ApiConstants.imageUrl(profilePath),
-                                              fit: BoxFit.cover,
-                                              placeholder: (context, url) => Container(color: Colors.grey[950]),
-                                              errorWidget: (context, url, error) => Container(
-                                                color: Colors.grey[900],
-                                                child: const Icon(Icons.person, color: Colors.white24, size: 40),
+                                              imageUrl: ApiConstants.imageUrl(
+                                                profilePath,
                                               ),
+                                              memCacheWidth: 200,
+                                              fit: BoxFit.cover,
+                                              placeholder: (context, url) =>
+                                                  Container(
+                                                    color: Colors.grey[950],
+                                                  ),
+                                              errorWidget:
+                                                  (context, url, error) =>
+                                                      Container(
+                                                        color: Colors.grey[900],
+                                                        child: const Icon(
+                                                          Icons.person,
+                                                          color: Colors.white24,
+                                                          size: 40,
+                                                        ),
+                                                      ),
                                             )
                                           : Container(
                                               color: Colors.grey[900],
-                                              child: const Icon(Icons.person, color: Colors.white24, size: 40),
+                                              child: const Icon(
+                                                Icons.person,
+                                                color: Colors.white24,
+                                                size: 40,
+                                              ),
                                             ),
                                     ),
                                   ),
                                   const SizedBox(width: 16),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           actorName,
@@ -97,21 +117,35 @@ class ActorDetailsScreen extends StatelessWidget {
                                           ),
                                         ),
                                         const SizedBox(height: 6),
-                                        if (data.profile?.knownForDepartment != null)
-                                          _buildDetailRow(l10n.role, data.profile!.knownForDepartment!),
+                                        if (data.profile?.knownForDepartment !=
+                                            null)
+                                          _buildDetailRow(
+                                            l10n.role,
+                                            data.profile!.knownForDepartment!,
+                                          ),
                                         if (data.profile?.birthday != null)
-                                          _buildDetailRow(l10n.born, data.profile!.birthday!),
+                                          _buildDetailRow(
+                                            l10n.born,
+                                            data.profile!.birthday!,
+                                          ),
                                         if (data.profile?.placeOfBirth != null)
-                                          _buildDetailRow(l10n.placeOfBirth, data.profile!.placeOfBirth!),
+                                          _buildDetailRow(
+                                            l10n.placeOfBirth,
+                                            data.profile!.placeOfBirth!,
+                                          ),
                                         if (data.profile?.deathday != null)
-                                          _buildDetailRow(l10n.died, data.profile!.deathday!),
+                                          _buildDetailRow(
+                                            l10n.died,
+                                            data.profile!.deathday!,
+                                          ),
                                       ],
                                     ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 20),
-                              if (data.profile != null && data.profile!.biography.isNotEmpty) ...[
+                              if (data.profile != null &&
+                                  data.profile!.biography.isNotEmpty) ...[
                                 Text(
                                   l10n.biography,
                                   style: const TextStyle(
@@ -121,7 +155,9 @@ class ActorDetailsScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                ExpandableBiography(biography: data.profile!.biography),
+                                ExpandableBiography(
+                                  biography: data.profile!.biography,
+                                ),
                                 const SizedBox(height: 20),
                               ],
                             ],
@@ -176,8 +212,17 @@ class ActorDetailsScreen extends StatelessWidget {
         text: TextSpan(
           style: const TextStyle(fontSize: 13, height: 1.3),
           children: [
-            TextSpan(text: '$label: ', style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
-            TextSpan(text: value, style: const TextStyle(color: Colors.white70)),
+            TextSpan(
+              text: '$label: ',
+              style: const TextStyle(
+                color: Colors.grey,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            TextSpan(
+              text: value,
+              style: const TextStyle(color: Colors.white70),
+            ),
           ],
         ),
       ),
@@ -204,40 +249,47 @@ class ActorDetailsScreen extends StatelessWidget {
       itemCount: list.length,
       itemBuilder: (context, index) {
         final item = list[index];
-        return GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => MovieDetailsScreen(movie: item),
-              ),
-            );
-          },
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: item.posterPath.isNotEmpty
-                ? CachedNetworkImage(
-                    imageUrl: ApiConstants.imageUrl(item.posterPath),
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(color: Colors.grey[950]),
-                    errorWidget: (context, url, error) => Container(
-                      color: Colors.grey[900],
-                      child: const Icon(Icons.error, color: Colors.white24),
-                    ),
-                  )
-                : Container(
-                    color: Colors.grey[900],
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.all(8),
-                    child: Text(
-                      item.title,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
+        return Semantics(
+          label: item.title,
+          button: true,
+          image: true,
+          child: GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => MovieDetailsScreen(movie: item),
+                ),
+              );
+            },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: item.posterPath.isNotEmpty
+                  ? CachedNetworkImage(
+                      imageUrl: ApiConstants.imageUrl(item.posterPath),
+                      memCacheWidth: 300,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) =>
+                          Container(color: Colors.grey[950]),
+                      errorWidget: (context, url, error) => Container(
+                        color: Colors.grey[900],
+                        child: const Icon(Icons.error, color: Colors.white24),
                       ),
-                      textAlign: TextAlign.center,
+                    )
+                  : Container(
+                      color: Colors.grey[900],
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        item.title,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                  ),
+            ),
           ),
         );
       },
@@ -284,7 +336,9 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
             child: Padding(
               padding: const EdgeInsets.only(top: 6.0),
               child: Text(
-                _isExpanded ? AppLocalizations.of(context)!.showLess : AppLocalizations.of(context)!.readMore,
+                _isExpanded
+                    ? AppLocalizations.of(context)!.showLess
+                    : AppLocalizations.of(context)!.readMore,
                 style: const TextStyle(
                   color: Color(0xFFE50914),
                   fontWeight: FontWeight.bold,
@@ -310,11 +364,12 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => tabBar.preferredSize.height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: Colors.black,
-      child: tabBar,
-    );
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return Container(color: Colors.black, child: tabBar);
   }
 
   @override

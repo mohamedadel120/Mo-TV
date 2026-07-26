@@ -26,7 +26,7 @@ class _HeroBannerState extends State<HeroBanner> {
     super.initState();
     // Using viewportFraction: 0.85 to style pages as side-peaking cards
     _pageController = PageController(viewportFraction: 0.85);
-    
+
     // Auto slide every 5 seconds if there is more than 1 item
     if (widget.featuredMovies.length > 1) {
       _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
@@ -69,12 +69,15 @@ class _HeroBannerState extends State<HeroBanner> {
               final movie = widget.featuredMovies[index];
               // Active slide gets full scale; inactive slides get scaled down to 0.92
               final double scale = _currentPage == index ? 1.0 : 0.92;
-              
+
               return AnimatedScale(
                 scale: scale,
                 duration: const Duration(milliseconds: 300),
                 child: Container(
-                  margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                  margin: const EdgeInsets.symmetric(
+                    vertical: 12,
+                    horizontal: 4,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
@@ -87,97 +90,117 @@ class _HeroBannerState extends State<HeroBanner> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => MovieDetailsScreen(movie: movie),
-                          ),
-                        );
-                      },
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          // Backdrop or Poster Image
-                          CachedNetworkImage(
-                            imageUrl: ApiConstants.originalImageUrl(
-                              movie.posterPath.isNotEmpty ? movie.posterPath : movie.backdropPath,
+                    child: Semantics(
+                      label: movie.title,
+                      button: true,
+                      image: true,
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => MovieDetailsScreen(movie: movie),
                             ),
-                            fit: BoxFit.cover,
-                            alignment: Alignment.topCenter,
-                            errorWidget: (context, url, error) => Container(
-                              color: Colors.grey[900],
-                              child: const Icon(Icons.error),
-                            ),
-                          ),
-                          // Premium dark gradient overlay
-                          Container(
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  Colors.black87,
-                                  Colors.transparent,
-                                  Colors.black54,
-                                ],
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                stops: [0.0, 0.5, 1.0],
+                          );
+                        },
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // Backdrop or Poster Image
+                            CachedNetworkImage(
+                              imageUrl: ApiConstants.originalImageUrl(
+                                movie.posterPath.isNotEmpty
+                                    ? movie.posterPath
+                                    : movie.backdropPath,
+                              ),
+                              memCacheWidth: 800,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                              errorWidget: (context, url, error) => Container(
+                                color: Colors.grey[900],
+                                child: const Icon(Icons.error),
                               ),
                             ),
-                          ),
-                          // Title & Play Action Layout
-                          Positioned(
-                            bottom: 40,
-                            left: 16,
-                            right: 16,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  movie.title,
-                                  style: const TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    shadows: [
-                                      Shadow(color: Colors.black, blurRadius: 12),
-                                    ],
-                                  ),
-                                  textAlign: TextAlign.center,
+                            // Premium dark gradient overlay
+                            Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Colors.black87,
+                                    Colors.transparent,
+                                    Colors.black54,
+                                  ],
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                  stops: [0.0, 0.5, 1.0],
                                 ),
-                                const SizedBox(height: 14),
-                                ElevatedButton.icon(
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => VideoPlayerScreen(
-                                          movie: movie,
-                                          season: 1,
-                                          episode: 1,
+                              ),
+                            ),
+                            // Title & Play Action Layout
+                            Positioned(
+                              bottom: 40,
+                              left: 16,
+                              right: 16,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    movie.title,
+                                    style: const TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                      shadows: [
+                                        Shadow(
+                                          color: Colors.black,
+                                          blurRadius: 12,
                                         ),
-                                      ),
-                                    );
-                                  },
-                                  icon: const Icon(Icons.play_arrow, size: 28),
-                                  label: Text(
-                                    AppLocalizations.of(context)!.play,
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      ],
+                                    ),
+                                    textAlign: TextAlign.center,
                                   ),
-                                  style: ElevatedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 10),
-                                    backgroundColor: Colors.white,
-                                    foregroundColor: Colors.black,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4),
+                                  const SizedBox(height: 14),
+                                  ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => VideoPlayerScreen(
+                                            movie: movie,
+                                            season: 1,
+                                            episode: 1,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.play_arrow,
+                                      size: 28,
+                                    ),
+                                    label: Text(
+                                      AppLocalizations.of(context)!.play,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 32,
+                                        vertical: 10,
+                                      ),
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: Colors.black,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -185,7 +208,7 @@ class _HeroBannerState extends State<HeroBanner> {
               );
             },
           ),
-          
+
           // Indicator Dots
           if (widget.featuredMovies.length > 1)
             Positioned(
@@ -202,7 +225,9 @@ class _HeroBannerState extends State<HeroBanner> {
                     width: _currentPage == index ? 20 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: _currentPage == index ? const Color(0xFFE50914) : Colors.grey,
+                      color: _currentPage == index
+                          ? const Color(0xFFE50914)
+                          : Colors.grey,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

@@ -10,14 +10,12 @@ class MovieCarousel extends StatelessWidget {
   final String categoryId;
   final String title;
   final List<MovieModel> movies;
-  final bool showDubbedBadge;
 
   const MovieCarousel({
     super.key,
     required this.categoryId,
     required this.title,
     required this.movies,
-    this.showDubbedBadge = false,
   });
 
   @override
@@ -32,12 +30,16 @@ class MovieCarousel extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               GestureDetector(
@@ -73,48 +75,33 @@ class MovieCarousel extends StatelessWidget {
             itemCount: movies.length,
             itemBuilder: (context, index) {
               final movie = movies[index];
-              return GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => MovieDetailsScreen(movie: movie),
-                    ),
-                  );
-                },
-                child: Container(
-                  width: 130,
-                  margin: const EdgeInsets.symmetric(horizontal: 8.0),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8.0),
-                    image: DecorationImage(
-                      image: CachedNetworkImageProvider(
-                        ApiConstants.imageUrl(movie.posterPath),
+              return Semantics(
+                label: movie.title,
+                button: true,
+                image: true,
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => MovieDetailsScreen(movie: movie),
                       ),
-                      fit: BoxFit.cover,
+                    );
+                  },
+                  child: Container(
+                    width: 130,
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8.0),
+                      image: DecorationImage(
+                        image: CachedNetworkImageProvider(
+                          ApiConstants.imageUrl(movie.posterPath),
+                          maxWidth: 260,
+                        ),
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                  child: showDubbedBadge
-                      ? Align(
-                          alignment: AlignmentDirectional.topStart,
-                          child: Container(
-                            margin: const EdgeInsets.all(6),
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE50914),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              AppLocalizations.of(context)!.dubbedBadge,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        )
-                      : null,
                 ),
               );
             },

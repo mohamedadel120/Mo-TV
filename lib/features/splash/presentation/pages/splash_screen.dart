@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mo_tv/core/presentation/pages/main_page.dart';
+import 'package:mo_tv/core/services/local_storage_service.dart';
 import 'package:mo_tv/core/services/service_locator.dart';
-import 'package:mo_tv/features/home/presentation/cubit/home_cubit.dart';
+import 'package:mo_tv/features/onboarding/presentation/pages/onboarding_screen.dart';
 import 'package:mo_tv/l10n/app_localizations.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -31,16 +31,15 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // Navigate to MainPage after 3 seconds
+    // Navigate after 3 seconds: onboarding on first launch, otherwise MainPage.
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
+        final hasSeenOnboarding = sl<LocalStorageService>().hasSeenOnboarding();
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (_) => BlocProvider(
-              create: (context) => sl<HomeCubit>()..loadHomeData(),
-              child: const MainPage(),
-            ),
+            builder: (_) =>
+                hasSeenOnboarding ? MainPage.route() : const OnboardingScreen(),
           ),
         );
       }

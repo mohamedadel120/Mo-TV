@@ -7,6 +7,8 @@ import 'package:mo_tv/core/network/api_constants.dart';
 import 'package:mo_tv/core/services/service_locator.dart';
 import 'package:mo_tv/core/services/local_storage_service.dart';
 import 'package:mo_tv/core/services/app_locale_controller.dart';
+import 'package:mo_tv/core/services/favorite_genres_controller.dart';
+import 'package:mo_tv/core/services/kids_mode_controller.dart';
 import 'package:mo_tv/core/presentation/widgets/shimmer_loading.dart';
 import 'package:mo_tv/features/movies/data/models/movie_model.dart';
 import 'package:mo_tv/features/video_player/presentation/pages/video_player_screen.dart';
@@ -30,7 +32,9 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   void initState() {
     super.initState();
     _loadHistory();
-    sl<AppLocaleController>().addListener(_onLocaleChanged);
+    sl<AppLocaleController>().addListener(_onHomeDependenciesChanged);
+    sl<FavoriteGenresController>().addListener(_onHomeDependenciesChanged);
+    sl<KidsModeController>().addListener(_onHomeDependenciesChanged);
   }
 
   @override
@@ -45,11 +49,13 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   @override
   void dispose() {
     routeObserver.unsubscribe(this);
-    sl<AppLocaleController>().removeListener(_onLocaleChanged);
+    sl<AppLocaleController>().removeListener(_onHomeDependenciesChanged);
+    sl<FavoriteGenresController>().removeListener(_onHomeDependenciesChanged);
+    sl<KidsModeController>().removeListener(_onHomeDependenciesChanged);
     super.dispose();
   }
 
-  void _onLocaleChanged() {
+  void _onHomeDependenciesChanged() {
     context.read<HomeCubit>().loadHomeData();
   }
 
@@ -130,62 +136,89 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
             final featuredMovies = homeData.trending.take(5).toList();
             final l10n = AppLocalizations.of(context)!;
 
+            final rails = <MovieCarousel>[
+              MovieCarousel(
+                  categoryId: 'newReleases',
+                  title: l10n.railNewReleases,
+                  movies: homeData.newReleases),
+              if (homeData.becauseYouWatched.isNotEmpty)
+                MovieCarousel(
+                    categoryId: 'becauseYouWatched',
+                    title: l10n.railBecauseYouWatched(homeData.becauseYouWatchedTitle),
+                    movies: homeData.becauseYouWatched),
+              if (homeData.forYou.isNotEmpty)
+                MovieCarousel(
+                    categoryId: 'forYou',
+                    title: l10n.railForYou,
+                    movies: homeData.forYou),
+              MovieCarousel(
+                  categoryId: 'trendingNow',
+                  title: l10n.railTrendingNow,
+                  movies: homeData.trending),
+              MovieCarousel(
+                  categoryId: 'popular',
+                  title: l10n.railPopular,
+                  movies: homeData.popular),
+              MovieCarousel(
+                  categoryId: 'topRated',
+                  title: l10n.railTopRated,
+                  movies: homeData.topRated),
+              MovieCarousel(
+                  categoryId: 'arabicMovies',
+                  title: l10n.railArabicMovies,
+                  movies: homeData.arabicMovies),
+              MovieCarousel(
+                  categoryId: 'arabicSeries',
+                  title: l10n.railArabicSeries,
+                  movies: homeData.arabicSeries),
+              MovieCarousel(
+                  categoryId: 'animationMovies',
+                  title: l10n.railAnimationMovies,
+                  movies: homeData.animationMovies),
+              MovieCarousel(
+                  categoryId: 'animationSeries',
+                  title: l10n.railAnimationSeries,
+                  movies: homeData.animationSeries),
+              MovieCarousel(
+                  categoryId: 'arabicAnimation',
+                  title: l10n.railArabicAnimation,
+                  movies: homeData.arabicAnimation),
+            ];
+
             return RefreshIndicator(
               color: const Color(0xFFE50914),
               backgroundColor: Colors.black,
               onRefresh: () async {
                 await context.read<HomeCubit>().loadHomeData();
               },
-              child: SingleChildScrollView(
+              child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (featuredMovies.isNotEmpty)
-                      HeroBanner(featuredMovies: featuredMovies),
-                    const SizedBox(height: 16),
-                    if (_watchHistory.isNotEmpty) ...[
-                      _buildContinueWatchingSection(context),
-                      const SizedBox(height: 20),
-                    ],
-                    MovieCarousel(
-                        categoryId: 'trendingNow',
-                        title: l10n.railTrendingNow,
-                        movies: homeData.trending),
-                    MovieCarousel(
-                        categoryId: 'popular',
-                        title: l10n.railPopular,
-                        movies: homeData.popular),
-                    MovieCarousel(
-                        categoryId: 'topRated',
-                        title: l10n.railTopRated,
-                        movies: homeData.topRated),
-                    MovieCarousel(
-                        categoryId: 'arabicMovies',
-                        title: l10n.railArabicMovies,
-                        movies: homeData.arabicMovies),
-                    MovieCarousel(
-                        categoryId: 'arabicSeries',
-                        title: l10n.railArabicSeries,
-                        movies: homeData.arabicSeries),
-                    MovieCarousel(
-                        categoryId: 'animationMovies',
-                        title: l10n.railAnimationMovies,
-                        movies: homeData.animationMovies),
-                    MovieCarousel(
-                        categoryId: 'animationSeries',
-                        title: l10n.railAnimationSeries,
-                        movies: homeData.animationSeries),
-                    MovieCarousel(
-                        categoryId: 'dubbedAnimation',
-                        title: l10n.railDubbedAnimation,
-                        movies: homeData.dubbedAnimation,
-                        showDubbedBadge: true),
-                    const SizedBox(height: 10),
-                    const PlatformsList(),
-                    const SizedBox(height: 40),
-                  ],
-                ),
+                slivers: [
+                  if (featuredMovies.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: HeroBanner(featuredMovies: featuredMovies),
+                    ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                  if (_watchHistory.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildContinueWatchingSection(context),
+                          const SizedBox(height: 20),
+                        ],
+                      ),
+                    ),
+                  SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => rails[index],
+                      childCount: rails.length,
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                  const SliverToBoxAdapter(child: PlatformsList()),
+                  const SliverToBoxAdapter(child: SizedBox(height: 40)),
+                ],
               ),
             );
           }
@@ -259,6 +292,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                               movie.posterPath.isNotEmpty
                                   ? CachedNetworkImage(
                                       imageUrl: ApiConstants.imageUrl(movie.posterPath),
+                                      memCacheWidth: 220,
                                       fit: BoxFit.cover,
                                     )
                                   : Container(

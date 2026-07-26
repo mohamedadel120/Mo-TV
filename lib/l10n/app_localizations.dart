@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Continue Watching'**
   String get continueWatching;
 
+  /// No description provided for @railForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'For You'**
+  String get railForYou;
+
   /// No description provided for @railTrendingNow.
   ///
   /// In en, this message translates to:
@@ -182,17 +188,23 @@ abstract class AppLocalizations {
   /// **'Animation Series'**
   String get railAnimationSeries;
 
-  /// No description provided for @railDubbedAnimation.
+  /// No description provided for @railArabicAnimation.
   ///
   /// In en, this message translates to:
-  /// **'Dubbed Animation'**
-  String get railDubbedAnimation;
+  /// **'Arabic Animation'**
+  String get railArabicAnimation;
 
-  /// No description provided for @dubbedBadge.
+  /// No description provided for @railNewReleases.
   ///
   /// In en, this message translates to:
-  /// **'Dubbed'**
-  String get dubbedBadge;
+  /// **'New Releases'**
+  String get railNewReleases;
+
+  /// No description provided for @railBecauseYouWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Because You Watched {title}'**
+  String railBecauseYouWatched(String title);
 
   /// No description provided for @viewAll.
   ///
@@ -205,6 +217,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play'**
   String get play;
+
+  /// No description provided for @watchTrailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch Trailer'**
+  String get watchTrailer;
 
   /// No description provided for @playEpisode.
   ///
@@ -289,6 +307,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No overview available.'**
   String get noOverviewAvailable;
+
+  /// No description provided for @endedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get endedBadge;
 
   /// No description provided for @role.
   ///
@@ -470,6 +494,126 @@ abstract class AppLocalizations {
   /// **'App Settings'**
   String get appSettings;
 
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get signIn;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get signUp;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'OR'**
+  String get orDivider;
+
+  /// No description provided for @dontHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account? Sign Up'**
+  String get dontHaveAccount;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign In'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @signInToSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync'**
+  String get signInToSyncTitle;
+
+  /// No description provided for @signInToSyncHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync your watchlist, history, and progress across devices.'**
+  String get signInToSyncHint;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get signOut;
+
+  /// No description provided for @signOutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out? Your data stays saved on your account.'**
+  String get signOutConfirm;
+
+  /// No description provided for @authErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get authErrorGeneric;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Mo TV is a personal movie and TV discovery app. Browse, search, and keep track of what you want to watch — titles, posters, and descriptions are sourced from The Movie Database (TMDB). Playback is provided through third-party embedded players; Mo TV does not host, store, or stream any video content itself.'**
+  String get aboutBody;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Mo TV does not require an account and does not collect or transmit personal data to any server we operate. Your watchlist, watch history, search history, and settings are stored only on this device. Discovery and search requests are sent to The Movie Database (TMDB) to retrieve titles and artwork. Playback screens load third-party websites in an embedded browser view; those sites may set their own cookies or collect data according to their own privacy policies, which are outside our control.'**
+  String get privacyPolicyBody;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get termsTitle;
+
+  /// No description provided for @termsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Mo TV is provided as-is for personal use. Movie and TV metadata is provided by TMDB and this app is not endorsed or certified by TMDB. Playback is delivered via third-party embedded players that we do not own, operate, or control; we are not responsible for their content, availability, or accuracy. Use of those third-party services is subject to their own terms. Do not use this app in any way that violates applicable law.'**
+  String get termsBody;
+
   /// No description provided for @contentLanguage.
   ///
   /// In en, this message translates to:
@@ -481,6 +625,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mirrors the app layout to right-to-left and requests Arabic titles/descriptions from TMDB where available.'**
   String get contentLanguageHint;
+
+  /// No description provided for @favoriteGenres.
+  ///
+  /// In en, this message translates to:
+  /// **'FAVORITE GENRES'**
+  String get favoriteGenres;
+
+  /// No description provided for @favoriteGenresHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick genres you like to personalize the \"For You\" row on Home. Leave empty to base it on your watch history instead.'**
+  String get favoriteGenresHint;
+
+  /// No description provided for @subtitleLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBTITLES'**
+  String get subtitleLanguage;
+
+  /// No description provided for @subtitleLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a couple of streaming servers support requesting a default subtitle track — others ignore this and use their own player\'s subtitle menu.'**
+  String get subtitleLanguageHint;
+
+  /// No description provided for @subtitleAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (match app language)'**
+  String get subtitleAuto;
+
+  /// No description provided for @subtitleArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Always Arabic'**
+  String get subtitleArabic;
+
+  /// No description provided for @subtitleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get subtitleOff;
+
+  /// No description provided for @kidsMode.
+  ///
+  /// In en, this message translates to:
+  /// **'KIDS MODE'**
+  String get kidsMode;
+
+  /// No description provided for @kidsModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricts Home and category browsing to family-friendly (G/PG) titles. Text search isn\'t filtered.'**
+  String get kidsModeHint;
 
   /// No description provided for @productionStudios.
   ///
@@ -524,11 +722,77 @@ abstract class AppLocalizations {
   /// **'Switch Server'**
   String get switchServer;
 
+  /// No description provided for @lockOrientation.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Orientation'**
+  String get lockOrientation;
+
+  /// No description provided for @unlockOrientation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Orientation'**
+  String get unlockOrientation;
+
   /// No description provided for @seasonEpisodeLabel.
   ///
   /// In en, this message translates to:
   /// **'Season {season}, Episode {episode}'**
   String seasonEpisodeLabel(int season, int episode);
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @onboardingTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover Movies & Shows'**
+  String get onboardingTitle1;
+
+  /// No description provided for @onboardingBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse trending, popular, and top-rated titles, plus dedicated Arabic and animated content.'**
+  String get onboardingBody1;
+
+  /// No description provided for @onboardingTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch in Your Language'**
+  String get onboardingTitle2;
+
+  /// No description provided for @onboardingBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between English and Arabic from Settings — the layout and content language adapt automatically.'**
+  String get onboardingBody2;
+
+  /// No description provided for @onboardingTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Track What You Watch'**
+  String get onboardingTitle3;
+
+  /// No description provided for @onboardingBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Add titles to My List and pick up right where you left off with Continue Watching.'**
+  String get onboardingBody3;
 }
 
 class _AppLocalizationsDelegate

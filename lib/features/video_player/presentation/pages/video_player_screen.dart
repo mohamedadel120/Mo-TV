@@ -50,9 +50,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   Duration _webDuration = Duration.zero;
   bool _orientationLocked = true;
 
-  /// Requests Arabic subtitles by default on servers that support it
-  /// (vidsrc.xyz/vidsrc.to), when the app's content language is set to Arabic.
-  String? get _subtitleLanguage => sl<AppLocaleController>().value == 'ar' ? 'ar' : null;
+  /// Resolves the user's subtitle preference (Settings > Subtitles) on
+  /// servers that support it (vidsrc.xyz/vidsrc.to): 'auto' falls back to
+  /// matching the app's content language, 'off' requests none, or an
+  /// explicit ISO639 code always forces that language.
+  String? get _subtitleLanguage {
+    final pref = sl<LocalStorageService>().getSubtitleLanguagePref();
+    switch (pref) {
+      case 'off':
+        return null;
+      case 'auto':
+        return sl<AppLocaleController>().value == 'ar' ? 'ar' : null;
+      default:
+        return pref;
+    }
+  }
 
   @override
   void initState() {
@@ -73,8 +85,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   Future<void> _checkConnectionAndStart() async {
     try {
-      final result = await InternetAddress.lookup('google.com')
-          .timeout(const Duration(seconds: 2));
+      final result = await InternetAddress.lookup(
+        'google.com',
+      ).timeout(const Duration(seconds: 2));
       _isOffline = result.isEmpty || result[0].rawAddress.isEmpty;
     } catch (_) {
       _isOffline = true;
@@ -94,10 +107,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         : const Duration(hours: 2, minutes: 15);
 
     final savedProgress = widget.movie.mediaType == 'tv'
-        ? sl<LocalStorageService>().getEpisodeProgress(widget.movie.id, widget.season, widget.episode)
+        ? sl<LocalStorageService>().getEpisodeProgress(
+            widget.movie.id,
+            widget.season,
+            widget.episode,
+          )
         : sl<LocalStorageService>().getMovieProgress(widget.movie.id);
     if (savedProgress > 0.01 && savedProgress < 0.99) {
-      _currentPosition = Duration(seconds: (_totalDuration.inSeconds * savedProgress).toInt());
+      _currentPosition = Duration(
+        seconds: (_totalDuration.inSeconds * savedProgress).toInt(),
+      );
     }
 
     _startPlaybackTimer();
@@ -119,6 +138,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       ..addJavaScriptChannel('MoTvBridge', onMessageReceived: _onBridgeMessage)
       ..setNavigationDelegate(
         NavigationDelegate(
+          onPageStarted: (String url) {
+            // Neutralize popup/popunder ads (window.open is the main vector
+            // these sites use to spawn a whole extra browser context) before
+            // the page's own scripts get a chance to run.
+            _controller?.runJavaScript(_antiPopupScript);
+          },
           onPageFinished: (String url) {
             setState(() {
               _isLoading = false;
@@ -126,22 +151,37 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             _controller?.runJavaScript(_playerBridgeScript);
           },
           onNavigationRequest: (NavigationRequest request) {
-            final url = request.url.toLowerCase();
-            if (url.contains('vidlink.pro') ||
-                url.contains('vidsrc') ||
-                url.contains('embed.su') ||
-                url.contains('cloudnest') ||
-                url.contains('player') ||
-                url.contains('about:blank')) {
+            // Match on the hostname only, not the full URL — ad trackers
+            // routinely stuff allowlisted-looking keywords (like "player")
+            // into query strings/paths to slip past a whole-URL substring
+            // check.
+            final host = Uri.tryParse(request.url)?.host.toLowerCase() ?? '';
+            if (request.url == 'about:blank' ||
+                host.contains('vidlink.pro') ||
+                host.contains('vidsrc') ||
+                host.contains('embed.su') ||
+                host.contains('cloudnest') ||
+                host.contains('player')) {
               return NavigationDecision.navigate;
             }
-            debugPrint("Blocked ad redirect to: $url");
+            debugPrint("Blocked ad redirect to: ${request.url}");
             return NavigationDecision.prevent;
           },
         ),
       )
       ..loadRequest(Uri.parse(videoUrl));
   }
+
+  /// Neutralizes `window.open`, the primary popup/popunder ad vector on
+  /// these embed sites, before the page's own scripts get a chance to grab
+  /// a reference to the original function.
+  static const String _antiPopupScript = '''
+(function() {
+  try {
+    window.open = function() { return null; };
+  } catch (e) {}
+})();
+''';
 
   /// Looks for a `<video>` element reachable from the WebView's top frame
   /// (including same-origin nested iframes — cross-origin iframes can't be
@@ -237,7 +277,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     );
   }
 
-  void _loadVideo(StreamingServer server) {
+  Future<void> _loadVideo(StreamingServer server) async {
     if (_controller == null) return;
     setState(() {
       _currentServer = server;
@@ -246,6 +286,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       _webPosition = Duration.zero;
       _webDuration = Duration.zero;
     });
+    // Switching servers reloads a whole new embed page (with its own ads/scripts)
+    // into the same WebView; clearing cache keeps that from accumulating memory
+    // across repeated switches within one playback session.
+    await _controller!.clearCache();
     final videoUrl = ApiConstants.videoUrl(
       widget.movie.id,
       widget.movie.mediaType,
@@ -254,7 +298,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       server: server,
       subtitleLanguage: _subtitleLanguage,
     );
-    _controller!.loadRequest(Uri.parse(videoUrl));
+    await _controller!.loadRequest(Uri.parse(videoUrl));
   }
 
   void _startPlaybackTimer() {
@@ -287,10 +331,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         widget.episode,
       );
     } else {
-      sl<LocalStorageService>().saveMovieProgress(
-        widget.movie.id,
-        clamped,
-      );
+      sl<LocalStorageService>().saveMovieProgress(widget.movie.id, clamped);
     }
   }
 
@@ -310,14 +351,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: Colors.grey[950],
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           title: Row(
             children: [
               const Icon(Icons.dns, color: Color(0xFFE50914)),
               const SizedBox(width: 10),
               Text(
                 AppLocalizations.of(context)!.selectStreamingServer,
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -331,9 +378,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFFE50914).withAlpha(40) : Colors.transparent,
+                      color: isSelected
+                          ? const Color(0xFFE50914).withAlpha(40)
+                          : Colors.transparent,
                       border: Border.all(
-                        color: isSelected ? const Color(0xFFE50914) : Colors.white10,
+                        color: isSelected
+                            ? const Color(0xFFE50914)
+                            : Colors.white10,
                         width: 1,
                       ),
                       borderRadius: BorderRadius.circular(8),
@@ -343,7 +394,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                         server.name,
                         style: TextStyle(
                           color: isSelected ? Colors.white : Colors.grey[300],
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                       ),
                       subtitle: Text(
@@ -354,7 +407,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                         ),
                       ),
                       trailing: isSelected
-                          ? const Icon(Icons.check_circle, color: Color(0xFFE50914))
+                          ? const Icon(
+                              Icons.check_circle,
+                              color: Color(0xFFE50914),
+                            )
                           : null,
                       onTap: () {
                         Navigator.pop(context);
@@ -396,7 +452,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             const SizedBox(height: 20),
             Text(
               l10n.youAreOffline,
-              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -445,9 +505,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
               actions: [
                 IconButton(
                   icon: Icon(
-                    _orientationLocked ? Icons.screen_lock_rotation : Icons.screen_rotation,
+                    _orientationLocked
+                        ? Icons.screen_lock_rotation
+                        : Icons.screen_rotation,
                     color: Colors.white,
                   ),
+                  tooltip: _orientationLocked
+                      ? AppLocalizations.of(context)!.unlockOrientation
+                      : AppLocalizations.of(context)!.lockOrientation,
                   onPressed: _toggleOrientationLock,
                 ),
                 IconButton(
